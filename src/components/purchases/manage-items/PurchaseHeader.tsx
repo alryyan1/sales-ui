@@ -1,6 +1,6 @@
 // src/components/purchases/manage-items/PurchaseHeader.tsx
 import React from "react";
-import { ArrowLeft, Plus, Receipt, Building2, CalendarDays } from "lucide-react";
+import { ArrowLeft, Plus, Receipt, Building2, CalendarDays, RotateCcw } from "lucide-react";
 // Shadcn UI Components
 import { Button } from "@/components/ui/button";
 import {
@@ -27,6 +27,7 @@ interface PurchaseHeaderProps {
   isReadOnly: boolean;
   onBack: () => void;
   onOpenAddDialog: () => void;
+  onOpenReturnDialog: () => void;
   onStatusChange: (status: "pending" | "ordered" | "received") => void;
   isStatusPending: boolean;
   summaryDialogOpen: boolean;
@@ -42,6 +43,7 @@ const PurchaseHeader: React.FC<PurchaseHeaderProps> = ({
   isReadOnly,
   onBack,
   onOpenAddDialog,
+  onOpenReturnDialog,
   onStatusChange,
   isStatusPending,
   summaryDialogOpen,
@@ -174,6 +176,18 @@ const PurchaseHeader: React.FC<PurchaseHeaderProps> = ({
                   {t("addItem")}
                 </Button>
               </>
+            )}
+
+            {isReadOnly && (
+              <Button
+                onClick={onOpenReturnDialog}
+                size="sm"
+                variant="outline"
+                className="border-red-200 text-red-700 hover:bg-red-50"
+              >
+                <RotateCcw className="h-4 w-4 ml-1.5" />
+                {t("createReturn")}
+              </Button>
             )}
 
             <Button onClick={onExportPdf}>{t("printInvoiceButton")}</Button>

@@ -27,6 +27,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useSettings } from "@/context/SettingsContext";
 import { User } from "@/services/authService";
 import { adminNavItems, reportNavItems } from "./navItems";
+import { NavItem } from "./types";
 
 interface UserMenuProps {
   user: User;
@@ -55,10 +56,25 @@ const UserMenu: React.FC<UserMenuProps> = ({ user }) => {
   };
 
   const hideExpiryDate = getSetting("hide_expiry_date", false);
-  const reports = reportNavItems.filter((item) => {
-    if (hideExpiryDate && EXPIRY_ONLY_ROUTES.includes(item.to)) return false;
-    return hasNavAccess(item.to);
-  });
+
+  // Recursively filter nav items: drop expiry-only routes when disabled, drop
+  // routes the user isn't allowed to see, and keep a parent (children) item
+  // only if it still has at least one visible child.
+  const filterReportItems = (items: NavItem[]): NavItem[] =>
+    items.reduce<NavItem[]>((acc, item) => {
+      if (hideExpiryDate && EXPIRY_ONLY_ROUTES.includes(item.to)) return acc;
+      if (item.children && item.children.length > 0) {
+        const filteredChildren = filterReportItems(item.children);
+        if (filteredChildren.length > 0) {
+          acc.push({ ...item, children: filteredChildren });
+        }
+        return acc;
+      }
+      if (hasNavAccess(item.to)) acc.push(item);
+      return acc;
+    }, []);
+
+  const reports = filterReportItems(reportNavItems);
   const adminItems = adminNavItems.filter((item) => hasNavAccess(item.to));
 
   return (
@@ -106,11 +122,28 @@ const UserMenu: React.FC<UserMenuProps> = ({ user }) => {
               {t("reports")}
             </DropdownMenuSubTrigger>
             <DropdownMenuSubContent className="max-h-[70vh] overflow-y-auto">
-              {reports.map((item) => (
-                <DropdownMenuItem key={item.to} asChild>
-                  <RouterLink to={item.to}>{tSidebar(item.label)}</RouterLink>
-                </DropdownMenuItem>
-              ))}
+              {reports.map((item) =>
+                item.children && item.children.length > 0 ? (
+                  <DropdownMenuSub key={item.label}>
+                    <DropdownMenuSubTrigger>
+                      {tSidebar(item.label)}
+                    </DropdownMenuSubTrigger>
+                    <DropdownMenuSubContent className="max-h-[70vh] overflow-y-auto">
+                      {item.children.map((child) => (
+                        <DropdownMenuItem key={child.to} asChild>
+                          <RouterLink to={child.to}>
+                            {tSidebar(child.label)}
+                          </RouterLink>
+                        </DropdownMenuItem>
+                      ))}
+                    </DropdownMenuSubContent>
+                  </DropdownMenuSub>
+                ) : (
+                  <DropdownMenuItem key={item.to} asChild>
+                    <RouterLink to={item.to}>{tSidebar(item.label)}</RouterLink>
+                  </DropdownMenuItem>
+                ),
+              )}
             </DropdownMenuSubContent>
           </DropdownMenuSub>
         )}

@@ -115,6 +115,12 @@ export const navItems: NavItem[] = [
         category: "المشتريات",
       },
       {
+        to: "/purchases/returns",
+        label: "purchasesReturns",
+        permission: null,
+        category: "المشتريات",
+      },
+      {
         to: "/inventory/transit-orders",
         label: "transitOrders",
         permission: null,
@@ -155,34 +161,42 @@ export const reportNavItems: NavItem[] = [
     category: "التقارير",
   },
   {
-    to: "/reports/best-selling-products",
-    label: "bestSellingProducts",
+    to: "#",
+    label: "productReports",
     permission: null,
     category: "التقارير",
-  },
-  {
-    to: "/reports/stagnant-products",
-    label: "stagnantProducts",
-    permission: null,
-    category: "التقارير",
-  },
-  {
-    to: "/reports/low-stock-products",
-    label: "lowStockProducts",
-    permission: null,
-    category: "التقارير",
-  },
-  {
-    to: "/reports/shortages",
-    label: "shortages",
-    permission: null,
-    category: "التقارير",
-  },
-  {
-    to: "/reports/moved-expired-products",
-    label: "movedExpiredProducts",
-    permission: null,
-    category: "التقارير",
+    children: [
+      {
+        to: "/reports/best-selling-products",
+        label: "bestSellingProducts",
+        permission: null,
+        category: "التقارير",
+      },
+      {
+        to: "/reports/stagnant-products",
+        label: "stagnantProducts",
+        permission: null,
+        category: "التقارير",
+      },
+      {
+        to: "/reports/low-stock-products",
+        label: "lowStockProducts",
+        permission: null,
+        category: "التقارير",
+      },
+      {
+        to: "/reports/shortages",
+        label: "shortages",
+        permission: null,
+        category: "التقارير",
+      },
+      {
+        to: "/reports/moved-expired-products",
+        label: "movedExpiredProducts",
+        permission: null,
+        category: "التقارير",
+      },
+    ],
   },
   {
     to: "/reports/monthly-shifts",

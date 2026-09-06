@@ -52,6 +52,8 @@ const MOVEMENT_TAG_COLOR: Record<string, string> = {
   sale: "red",
   adjustment: "gold",
   requisition_issue: "blue",
+  purchase_return: "purple",
+  sale_return: "cyan",
 };
 
 const InventoryLogPage: React.FC = () => {
@@ -68,6 +70,8 @@ const InventoryLogPage: React.FC = () => {
       { value: "sale", label: t("movementTypeSale") },
       { value: "adjustment", label: t("movementTypeAdjustment") },
       { value: "requisition_issue", label: t("movementTypeRequisitionIssue") },
+      { value: "purchase_return", label: t("movementTypePurchaseReturn") },
+      { value: "sale_return", label: t("movementTypeSaleReturn") },
     ],
     [t]
   );
@@ -210,6 +214,7 @@ const InventoryLogPage: React.FC = () => {
     {
       title: t("productLabel"),
       key: "product",
+      width: 240,
       render: (_v, row) => (
         <Space direction="vertical" size={0}>
           <Text style={{ fontSize: 13, fontWeight: 500 }}>{row.product_name}</Text>
@@ -262,7 +267,11 @@ const InventoryLogPage: React.FC = () => {
                 ? `/purchases/${row.document_id}`
                 : row.type === "sale"
                   ? `/sales/${row.document_id}`
-                  : "#"
+                  : row.type === "purchase_return"
+                    ? `/purchases/returns`
+                    : row.type === "sale_return"
+                      ? `/sales/returns`
+                      : "#"
             }
             style={{ fontSize: 12, fontWeight: 600 }}
           >
@@ -404,7 +413,7 @@ const InventoryLogPage: React.FC = () => {
               columns={columns}
               dataSource={entries}
               loading={logQuery.isLoading}
-              scroll={{ x: 1000 }}
+              scroll={{ x: 980 }}
               locale={{ emptyText: t("noMatchingLogEntries") }}
               pagination={{
                 current: logData?.current_page ?? page,

@@ -147,6 +147,8 @@
     "movementTypeSale": "Sale",
     "movementTypeAdjustment": "Stock Adjustment",
     "movementTypeRequisitionIssue": "Requisition Issue",
+    "movementTypePurchaseReturn": "Purchase Return",
+    "movementTypeSaleReturn": "Sale Return",
     "failedToLoadWarehouses": "Failed to load warehouses",
     "failedToLoadLog": "Failed to load the log",
     "inventoryLogPageTitle": "Inventory Movement Log",
@@ -269,7 +271,7 @@
     "expiryChartTitle": "Soonest to Expire",
     "expiredBadge": "Expired",
 
-    "shortagesReportTitle": "Shortages (Restock List)",
+    "shortagesReportTitle": "Out of Stock Products (Need Restock)",
     "shortagesReportSubtitle": "A list of products that are out of stock and need to be reordered.",
     "depletedProductsLabel": "Depleted Products",
     "noShortageProductsFound": "No shortage products currently. All products are in stock.",

@@ -17,6 +17,7 @@ import PurchasesListPage from "./pages/purchases/PurchasesListPage";
 import PurchaseFormPage from "./pages/PurchaseFormPage";
 import PurchaseDetailsPage from "./pages/purchases/PurchaseDetailsPage";
 import ManagePurchaseItemsPage from "./pages/purchases/ManagePurchaseItemsPage";
+import PurchaseReturnsListPage from "./pages/purchases/PurchaseReturnsListPage";
 import TaxCustomsManagementPage from "./pages/purchases/TaxCustomsManagementPage";
 import StockAdjustmentsListPage from "./components/inventory/StockAdjustmentsListPage";
 import StockTransfersPage from "./pages/inventory/StockTransfersPage";
@@ -157,6 +158,10 @@ const router = createHashRouter([
               {
                 path: ":id/manage-items",
                 element: <ManagePurchaseItemsPage />,
+              },
+              {
+                path: "returns",
+                element: <PurchaseReturnsListPage />,
               },
               {
                 path: "tax-customs",

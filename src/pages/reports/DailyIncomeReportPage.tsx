@@ -26,27 +26,29 @@ import {
   IconButton,
   Divider,
 } from "@mui/material";
+import { alpha } from "@mui/material/styles";
 
 // Lucide Icons
-import { ArrowLeft, ArrowRight, Calendar, FileText, FileSpreadsheet } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Calendar,
+  FileText,
+  FileSpreadsheet,
+  TrendingUp,
+  Wallet,
+  Banknote,
+  Landmark,
+  Receipt,
+  Sparkles,
+  BarChart3,
+} from "lucide-react";
 
 import apiClient from "@/lib/axios";
 import { exportMonthlyRevenuePdf } from "@/services/exportService";
 import { useFormatCurrency } from "@/hooks/useFormatCurrency";
 import { toast } from "sonner";
 import dayjs from "dayjs";
-import {
-  ResponsiveContainer,
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  Legend,
-  LineChart,
-  Line,
-} from "recharts";
 
 // --- Types ---
 interface DailyReportEntry {
@@ -94,9 +96,6 @@ const DailyIncomeReportPage: React.FC = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
   const [isExportingExcel, setIsExportingExcel] = useState(false);
-  const [chartType, setChartType] = useState<
-    "sales_vs_paid" | "cash_vs_bank" | "expense_vs_net"
-  >("sales_vs_paid");
 
   const fetchReport = useCallback(async () => {
     setIsLoading(true);
@@ -202,17 +201,17 @@ const DailyIncomeReportPage: React.FC = () => {
   };
 
   return (
-    <Box>
+    <Box sx={{ display: "flex", flexDirection: "column", height: "100%" }}>
       {/* Header */}
-      <Stack
-        direction={{ xs: "column", md: "row" }}
-        alignItems={{ md: "center" }}
-        justifyContent="space-between"
-        spacing={2}
-        sx={{ mb: 4 }}
-      >
-        <Box>
-          <Stack direction="row" alignItems="center" spacing={2} sx={{ mb: 1 }}>
+      <Box sx={{ mb: 3 }}>
+        <Stack
+          direction="row"
+          alignItems="center"
+          justifyContent="space-between"
+          spacing={2}
+          flexWrap="wrap"
+        >
+          <Stack direction="row" alignItems="center" spacing={2}>
             <IconButton
               onClick={() => navigate(-1)}
               sx={{
@@ -226,125 +225,119 @@ const DailyIncomeReportPage: React.FC = () => {
             >
               {direction === "rtl" ? <ArrowRight size={20} /> : <ArrowLeft size={20} />}
             </IconButton>
-            <Typography
-              variant="h4"
-              component="h1"
+            <Box
               sx={{
-                fontWeight: 700,
-                letterSpacing: "-0.02em",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                width: 48,
+                height: 48,
+                borderRadius: 2.5,
+                bgcolor: (theme) => alpha(theme.palette.primary.main, 0.12),
+                color: "primary.main",
               }}
             >
-              {t("dailyIncomeReportTitle")}
-            </Typography>
+              <BarChart3 size={24} />
+            </Box>
+            <Box>
+              <Typography
+                variant="h4"
+                component="h1"
+                sx={{ fontWeight: 700, letterSpacing: "-0.02em", lineHeight: 1.2 }}
+              >
+                {t("dailyIncomeReportTitle")}
+              </Typography>
+              <Typography variant="body2" color="text.secondary">
+                {t("dailyIncomeReportSubtitle")}
+              </Typography>
+            </Box>
           </Stack>
-          <Stack
-            direction="row"
-            alignItems="center"
-            spacing={2}
-            sx={{ paddingInlineStart: (theme) => theme.spacing(7), mt: 1 }}
-          >
-            <Typography variant="body2" color="text.secondary">
-              {t("dailyIncomeReportSubtitle")}
-            </Typography>
-            {reportData && (
-              <Stack direction="row" spacing={1.5}>
-                <Button
-                  variant="outlined"
-                  startIcon={
-                    isExportingExcel ? (
-                      <CircularProgress size={16} />
-                    ) : (
-                      <FileSpreadsheet size={18} />
-                    )
-                  }
-                  onClick={handleExportExcel}
-                  disabled={isExportingExcel || !reportData}
-                  sx={{
-                    borderRadius: 2,
-                    textTransform: "none",
-                    fontWeight: 500,
-                  }}
-                >
-                  {isExportingExcel ? t("exportingEllipsis") : t("exportExcelButton")}
-                </Button>
-                <Button
-                  variant="contained"
-                  startIcon={
-                    isGeneratingPdf ? (
-                      <CircularProgress size={16} color="inherit" />
-                    ) : (
-                      <FileText size={18} />
-                    )
-                  }
-                  onClick={handleGeneratePdf}
-                  disabled={isGeneratingPdf || !reportData}
-                  sx={{
-                    borderRadius: 2,
-                    textTransform: "none",
-                    fontWeight: 500,
-                  }}
-                >
-                  {isGeneratingPdf ? t("generatingEllipsis") : t("exportPdf")}
-                </Button>
-              </Stack>
-            )}
-          </Stack>
-        </Box>
 
-        {/* Filters */}
-        <Card
-          variant="outlined"
+          <Stack direction="row" spacing={1.5}>
+            <Button
+              variant="outlined"
+              startIcon={
+                isExportingExcel ? (
+                  <CircularProgress size={16} />
+                ) : (
+                  <FileSpreadsheet size={18} />
+                )
+              }
+              onClick={handleExportExcel}
+              disabled={isExportingExcel || !reportData}
+              sx={{ borderRadius: 2.5, textTransform: "none", fontWeight: 600, px: 2.5 }}
+            >
+              {isExportingExcel ? t("exportingEllipsis") : t("exportExcelButton")}
+            </Button>
+            <Button
+              variant="contained"
+              disableElevation
+              startIcon={
+                isGeneratingPdf ? (
+                  <CircularProgress size={16} color="inherit" />
+                ) : (
+                  <FileText size={18} />
+                )
+              }
+              onClick={handleGeneratePdf}
+              disabled={isGeneratingPdf || !reportData}
+              sx={{ borderRadius: 2.5, textTransform: "none", fontWeight: 600, px: 2.5 }}
+            >
+              {isGeneratingPdf ? t("generatingEllipsis") : t("exportPdf")}
+            </Button>
+          </Stack>
+        </Stack>
+
+        {/* Month/year filter pill */}
+        <Stack
+          direction="row"
+          alignItems="center"
+          spacing={1.5}
           sx={{
-            borderRadius: 3,
-            boxShadow: 1,
+            mt: 2.5,
+            p: 1,
+            pl: 2,
+            width: "fit-content",
+            borderRadius: 999,
+            bgcolor: (theme) => alpha(theme.palette.primary.main, 0.06),
           }}
         >
-          <CardContent sx={{ py: 1.5, "&:last-child": { pb: 1.5 } }}>
-            <Stack direction="row" spacing={1.5} alignItems="center">
-              <Calendar size={18} style={{ opacity: 0.6 }} />
-              <FormControl size="small" sx={{ minWidth: 140 }}>
-                <Select
-                  value={String(selectedMonth)}
-                  onChange={(e) => setSelectedMonth(Number(e.target.value))}
-                  sx={{
-                    borderRadius: 2,
-                    "& .MuiOutlinedInput-notchedOutline": {
-                      borderColor: "divider",
-                    },
-                  }}
-                >
-                  {months.map((m) => (
-                    <MenuItem key={m} value={String(m)}>
-                      {format(new Date(2000, m - 1, 1), "MMMM", {
-                        locale: language === "ar" ? arSA : enUS,
-                      })}
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
-              <Divider orientation="vertical" flexItem />
-              <FormControl size="small" sx={{ minWidth: 100 }}>
-                <Select
-                  value={String(selectedYear)}
-                  onChange={(e) => setSelectedYear(Number(e.target.value))}
-                  sx={{
-                    borderRadius: 2,
-                    "& .MuiOutlinedInput-notchedOutline": {
-                      borderColor: "divider",
-                    },
-                  }}
-                >
-                  {years.map((y) => (
-                    <MenuItem key={y} value={String(y)}>
-                      {y}
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
-            </Stack>
-          </CardContent>
-        </Card>
-      </Stack>
+          <Calendar size={18} style={{ opacity: 0.6 }} />
+          <FormControl size="small" sx={{ minWidth: 130 }}>
+            <Select
+              value={String(selectedMonth)}
+              onChange={(e) => setSelectedMonth(Number(e.target.value))}
+              variant="standard"
+              disableUnderline
+              sx={{ fontWeight: 600, fontSize: "0.9rem" }}
+            >
+              {months.map((m) => (
+                <MenuItem key={m} value={String(m)}>
+                  {format(new Date(2000, m - 1, 1), "MMMM", {
+                    locale: language === "ar" ? arSA : enUS,
+                  })}
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+          <Divider orientation="vertical" flexItem sx={{ my: 0.5 }} />
+          <FormControl size="small" sx={{ minWidth: 80 }}>
+            <Select
+              value={String(selectedYear)}
+              onChange={(e) => setSelectedYear(Number(e.target.value))}
+              variant="standard"
+              disableUnderline
+              sx={{ fontWeight: 600, fontSize: "0.9rem" }}
+            >
+              {years.map((y) => (
+                <MenuItem key={y} value={String(y)}>
+                  {y}
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+        </Stack>
+      </Box>
 
       {isLoading ? (
         <Box
@@ -352,163 +345,126 @@ const DailyIncomeReportPage: React.FC = () => {
             display: "flex",
             justifyContent: "center",
             alignItems: "center",
-            height: 400,
+            flex: 1,
+            minHeight: 400,
           }}
         >
           <CircularProgress />
         </Box>
       ) : reportData ? (
-        <Box sx={{ display: "flex", flexDirection: "column", gap: 4 }}>
-          {/* Infographics Section */}
+        <Box
+          sx={{
+            display: "flex",
+            flexDirection: "column",
+            gap: 3,
+            flex: 1,
+            minHeight: 0,
+          }}
+        >
+          {/* Summary Cards */}
           {reportData.daily_breakdown.length > 0 && (
-            <Card sx={{ borderRadius: 3, boxShadow: 1 }}>
-              <CardContent>
-                <Stack
-                  direction="row"
-                  spacing={2}
-                  justifyContent="center"
-                  sx={{ mb: 4 }}
+            <Box
+              sx={{
+                display: "grid",
+                gridTemplateColumns: {
+                  xs: "repeat(2, 1fr)",
+                  sm: "repeat(3, 1fr)",
+                  md: "repeat(6, 1fr)",
+                },
+                gap: 2,
+              }}
+            >
+              {[
+                {
+                  label: t("totalSales"),
+                  value: reportData.month_summary.total_sales,
+                  color: "#1976d2",
+                  icon: TrendingUp,
+                },
+                {
+                  label: t("totalPaidColumn"),
+                  value: reportData.month_summary.total_paid,
+                  color: "#0288d1",
+                  icon: Wallet,
+                },
+                {
+                  label: t("totalCashColumn"),
+                  value: reportData.month_summary.total_cash,
+                  color: "#ed6c02",
+                  icon: Banknote,
+                },
+                {
+                  label: t("totalBankColumn"),
+                  value: reportData.month_summary.total_bank,
+                  color: "#9c27b0",
+                  icon: Landmark,
+                },
+                {
+                  label: t("totalExpensesColumn"),
+                  value: reportData.month_summary.total_expense,
+                  color: "#d32f2f",
+                  icon: Receipt,
+                },
+                {
+                  label: t("netColumn"),
+                  value: reportData.month_summary.net,
+                  color: "#2e7d32",
+                  icon: Sparkles,
+                },
+              ].map((stat) => (
+                <Card
+                  key={stat.label}
+                  sx={{
+                    borderRadius: 3,
+                    boxShadow: "none",
+                    bgcolor: (theme) => alpha(stat.color, theme.palette.mode === "dark" ? 0.16 : 0.08),
+                    borderInlineStart: `4px solid ${stat.color}`,
+                  }}
                 >
-                  <Button
-                    variant={
-                      chartType === "sales_vs_paid" ? "contained" : "outlined"
-                    }
-                    onClick={() => setChartType("sales_vs_paid")}
+                  <CardContent
+                    sx={{
+                      py: 2,
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 1.5,
+                      "&:last-child": { pb: 2 },
+                    }}
                   >
-                    {t("chartSalesVsPaid")}
-                  </Button>
-                  <Button
-                    variant={
-                      chartType === "cash_vs_bank" ? "contained" : "outlined"
-                    }
-                    onClick={() => setChartType("cash_vs_bank")}
-                  >
-                    {t("chartCashVsBank")}
-                  </Button>
-                  <Button
-                    variant={
-                      chartType === "expense_vs_net" ? "contained" : "outlined"
-                    }
-                    onClick={() => setChartType("expense_vs_net")}
-                  >
-                    {t("chartExpenseVsNet")}
-                  </Button>
-                </Stack>
-
-                <Box sx={{ height: 400, width: "100%", direction: "ltr" }}>
-                  <ResponsiveContainer width="100%" height="100%">
-                    {chartType === "sales_vs_paid" ? (
-                      <BarChart
-                        data={reportData.daily_breakdown}
-                        margin={{ top: 20, right: 30, left: 20, bottom: 5 }}
+                    <Box
+                      sx={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        width: 40,
+                        height: 40,
+                        borderRadius: "50%",
+                        bgcolor: alpha(stat.color, 0.16),
+                        color: stat.color,
+                        flexShrink: 0,
+                      }}
+                    >
+                      <stat.icon size={20} />
+                    </Box>
+                    <Box sx={{ minWidth: 0 }}>
+                      <Typography
+                        variant="caption"
+                        color="text.secondary"
+                        sx={{ display: "block", fontWeight: 500 }}
                       >
-                        <CartesianGrid strokeDasharray="3 3" />
-                        <XAxis
-                          dataKey="date"
-                          tickFormatter={(date) => dayjs(date).format("DD/MM")}
-                        />
-                        <YAxis />
-                        <Tooltip
-                          wrapperStyle={{
-                            direction,
-                            textAlign: direction === "rtl" ? "right" : "left",
-                          }}
-                          formatter={(value: number) => formatCurrency(value)}
-                          labelFormatter={(label) =>
-                            dayjs(label).format("DD/MM/YYYY")
-                          }
-                        />
-                        <Legend />
-                        <Bar
-                          dataKey="total_sales"
-                          name={t("salesLegend")}
-                          fill="#1976d2"
-                          radius={[4, 4, 0, 0]}
-                        />
-                        <Bar
-                          dataKey="total_paid"
-                          name={t("totalPaidLabel")}
-                          fill="#2e7d32"
-                          radius={[4, 4, 0, 0]}
-                        />
-                      </BarChart>
-                    ) : chartType === "cash_vs_bank" ? (
-                      <BarChart
-                        data={reportData.daily_breakdown}
-                        margin={{ top: 20, right: 30, left: 20, bottom: 5 }}
+                        {stat.label}
+                      </Typography>
+                      <Typography
+                        variant="h6"
+                        sx={{ fontWeight: 700, color: stat.color, lineHeight: 1.3 }}
+                        noWrap
                       >
-                        <CartesianGrid strokeDasharray="3 3" />
-                        <XAxis
-                          dataKey="date"
-                          tickFormatter={(date) => dayjs(date).format("DD/MM")}
-                        />
-                        <YAxis />
-                        <Tooltip
-                          wrapperStyle={{
-                            direction,
-                            textAlign: direction === "rtl" ? "right" : "left",
-                          }}
-                          formatter={(value: number) => formatCurrency(value)}
-                          labelFormatter={(label) =>
-                            dayjs(label).format("DD/MM/YYYY")
-                          }
-                        />
-                        <Legend />
-                        <Bar
-                          dataKey="total_cash"
-                          name={t("cashLegend")}
-                          fill="#ed6c02"
-                          radius={[4, 4, 0, 0]}
-                        />
-                        <Bar
-                          dataKey="total_bank"
-                          name={t("bankLegend")}
-                          fill="#9c27b0"
-                          radius={[4, 4, 0, 0]}
-                        />
-                      </BarChart>
-                    ) : (
-                      <LineChart
-                        data={reportData.daily_breakdown}
-                        margin={{ top: 20, right: 30, left: 20, bottom: 5 }}
-                      >
-                        <CartesianGrid strokeDasharray="3 3" />
-                        <XAxis
-                          dataKey="date"
-                          tickFormatter={(date) => dayjs(date).format("DD/MM")}
-                        />
-                        <YAxis />
-                        <Tooltip
-                          wrapperStyle={{
-                            direction,
-                            textAlign: direction === "rtl" ? "right" : "left",
-                          }}
-                          formatter={(value: number) => formatCurrency(value)}
-                          labelFormatter={(label) =>
-                            dayjs(label).format("DD/MM/YYYY")
-                          }
-                        />
-                        <Legend />
-                        <Line
-                          type="monotone"
-                          dataKey="total_expense"
-                          name={t("expensesLabel")}
-                          stroke="#d32f2f"
-                          strokeWidth={2}
-                        />
-                        <Line
-                          type="monotone"
-                          dataKey="net"
-                          name={t("netLegend")}
-                          stroke="#2e7d32"
-                          strokeWidth={2}
-                        />
-                      </LineChart>
-                    )}
-                  </ResponsiveContainer>
-                </Box>
-              </CardContent>
-            </Card>
+                        {formatCurrency(stat.value)}
+                      </Typography>
+                    </Box>
+                  </CardContent>
+                </Card>
+              ))}
+            </Box>
           )}
 
           {/* Table Section */}
@@ -516,60 +472,49 @@ const DailyIncomeReportPage: React.FC = () => {
             sx={{
               borderRadius: 3,
               boxShadow: 2,
+              flex: 1,
+              display: "flex",
+              flexDirection: "column",
+              minHeight: 0,
             }}
           >
-            <CardContent sx={{ p: 0 }}>
-              <TableContainer sx={{ maxHeight: "60vh", overflow: "auto" }}>
+            <CardContent
+              sx={{
+                p: 0,
+                flex: 1,
+                display: "flex",
+                flexDirection: "column",
+                minHeight: 0,
+                "&:last-child": { pb: 0 },
+              }}
+            >
+              <TableContainer sx={{ flex: 1, minHeight: 0, overflow: "auto" }}>
                 <Table stickyHeader>
                   <TableHead>
-                    <TableRow>
-                      <TableCell
-                        align="center"
-                        sx={{
-                          fontWeight: 600,
-                          py: 2.5,
-                          fontSize: "1rem",
-                          bgcolor: "grey.50",
-                        }}
-                      >
-                        {t("dateColumn")}
-                      </TableCell>
-                      <TableCell
-                        align="center"
-                        sx={{ fontWeight: 600, py: 2.5, fontSize: "1rem" }}
-                      >
-                        {t("totalSales")}
-                      </TableCell>
-                      <TableCell
-                        align="center"
-                        sx={{ fontWeight: 600, py: 2.5, fontSize: "1rem" }}
-                      >
-                        {t("totalPaidColumn")}
-                      </TableCell>
-                      <TableCell
-                        align="center"
-                        sx={{ fontWeight: 600, py: 2.5, fontSize: "1rem" }}
-                      >
-                        {t("totalCashColumn")}
-                      </TableCell>
-                      <TableCell
-                        align="center"
-                        sx={{ fontWeight: 600, py: 2.5, fontSize: "1rem" }}
-                      >
-                        {t("totalBankColumn")}
-                      </TableCell>
-                      <TableCell
-                        align="center"
-                        sx={{ fontWeight: 600, py: 2.5, fontSize: "1rem" }}
-                      >
-                        {t("totalExpensesColumn")}
-                      </TableCell>
-                      <TableCell
-                        align="center"
-                        sx={{ fontWeight: 600, py: 2.5, fontSize: "1rem" }}
-                      >
-                        {t("netColumn")}
-                      </TableCell>
+                    <TableRow
+                      sx={{
+                        "& .MuiTableCell-root": {
+                          fontWeight: 700,
+                          py: 2,
+                          fontSize: "0.875rem",
+                          color: "text.secondary",
+                          textTransform: "uppercase",
+                          letterSpacing: "0.03em",
+                          bgcolor: (theme) =>
+                            theme.palette.mode === "dark"
+                              ? theme.palette.grey[900]
+                              : theme.palette.grey[50],
+                          borderBottom: (theme) => `2px solid ${theme.palette.divider}`,
+                        },
+                      }}
+                    >
+                      <TableCell align="center">{t("dateColumn")}</TableCell>
+                      <TableCell align="center">{t("totalSales")}</TableCell>
+                      <TableCell align="center">{t("totalPaidColumn")}</TableCell>
+                      <TableCell align="center">{t("totalCashColumn")}</TableCell>
+                      <TableCell align="center">{t("totalBankColumn")}</TableCell>
+                      <TableCell align="center">{t("totalExpensesColumn")}</TableCell>
+                      <TableCell align="center">{t("netColumn")}</TableCell>
                     </TableRow>
                   </TableHead>
                   <TableBody>
@@ -580,58 +525,49 @@ const DailyIncomeReportPage: React.FC = () => {
                           key={row.date}
                           sx={{
                             bgcolor: isToday
-                              ? "rgba(25, 118, 210, 0.08)"
+                              ? (theme) => alpha(theme.palette.primary.main, 0.06)
                               : "inherit",
+                            borderInlineStart: isToday ? 3 : 0,
+                            borderColor: "primary.main",
+                            borderStyle: "solid",
                             "&:hover": {
                               bgcolor: isToday
-                                ? "rgba(25, 118, 210, 0.15)"
+                                ? (theme) => alpha(theme.palette.primary.main, 0.12)
                                 : "action.hover",
                             },
-                            transition: "background-color 0.2s ease",
+                            "&:nth-of-type(even)": isToday
+                              ? {}
+                              : { bgcolor: (theme) => alpha(theme.palette.text.primary, 0.015) },
+                            transition: "background-color 0.15s ease",
                           }}
                         >
                           <TableCell
                             align="center"
-                            sx={{ fontWeight: 500, py: 2.5, fontSize: "1rem" }}
+                            sx={{ fontWeight: 500, py: 2, fontSize: "0.9rem" }}
                           >
                             {dayjs(row.date).format("DD/MM/YYYY")}
                           </TableCell>
-                          <TableCell
-                            align="center"
-                            sx={{ py: 2.5, fontSize: "1rem" }}
-                          >
+                          <TableCell align="center" sx={{ py: 2, fontSize: "0.9rem" }}>
                             {formatCurrency(row.total_sales)}
                           </TableCell>
-                          <TableCell
-                            align="center"
-                            sx={{ py: 2.5, fontSize: "1rem" }}
-                          >
+                          <TableCell align="center" sx={{ py: 2, fontSize: "0.9rem" }}>
                             {formatCurrency(row.total_paid)}
                           </TableCell>
-                          <TableCell
-                            align="center"
-                            sx={{ py: 2.5, fontSize: "1rem" }}
-                          >
+                          <TableCell align="center" sx={{ py: 2, fontSize: "0.9rem" }}>
                             {formatCurrency(row.total_cash)}
                           </TableCell>
-                          <TableCell
-                            align="center"
-                            sx={{ py: 2.5, fontSize: "1rem" }}
-                          >
+                          <TableCell align="center" sx={{ py: 2, fontSize: "0.9rem" }}>
                             {formatCurrency(row.total_bank)}
                           </TableCell>
-                          <TableCell
-                            align="center"
-                            sx={{ py: 2.5, fontSize: "1rem" }}
-                          >
+                          <TableCell align="center" sx={{ py: 2, fontSize: "0.9rem" }}>
                             {formatCurrency(row.total_expense)}
                           </TableCell>
                           <TableCell
                             align="center"
                             sx={{
                               fontWeight: 700,
-                              py: 2.5,
-                              fontSize: "1rem",
+                              py: 2,
+                              fontSize: "0.9rem",
                               color: "success.main",
                             }}
                           >
@@ -644,13 +580,16 @@ const DailyIncomeReportPage: React.FC = () => {
                     {reportData.daily_breakdown.length > 0 && (
                       <TableRow
                         sx={{
-                          bgcolor: (theme) =>
-                            theme.palette.mode === "dark"
-                              ? "rgba(25, 118, 210, 0.2)"
-                              : "rgba(25, 118, 210, 0.08)",
                           "& .MuiTableCell-root": {
                             borderTop: 2,
                             borderColor: "primary.main",
+                            bgcolor: (theme) =>
+                              theme.palette.mode === "dark"
+                                ? theme.palette.grey[800]
+                                : theme.palette.grey[100],
+                            position: "sticky",
+                            bottom: 0,
+                            zIndex: 1,
                           },
                         }}
                       >
@@ -658,73 +597,31 @@ const DailyIncomeReportPage: React.FC = () => {
                           align="center"
                           sx={{
                             fontWeight: 700,
-                            py: 2.5,
-                            fontSize: "1.1rem",
+                            py: 2,
+                            fontSize: "1rem",
                             color: "primary.main",
                           }}
                         >
                           {t("totalRowLabel")}
                         </TableCell>
-                        <TableCell
-                          align="center"
-                          sx={{
-                            fontWeight: 700,
-                            py: 2.5,
-                            fontSize: "1.1rem",
-                          }}
-                        >
+                        <TableCell align="center" sx={{ fontWeight: 700, py: 2, fontSize: "1rem" }}>
                           {formatCurrency(reportData.month_summary.total_sales)}
                         </TableCell>
-                        <TableCell
-                          align="center"
-                          sx={{
-                            fontWeight: 700,
-                            py: 2.5,
-                            fontSize: "1.1rem",
-                          }}
-                        >
+                        <TableCell align="center" sx={{ fontWeight: 700, py: 2, fontSize: "1rem" }}>
                           {formatCurrency(reportData.month_summary.total_paid)}
                         </TableCell>
-                        <TableCell
-                          align="center"
-                          sx={{
-                            fontWeight: 700,
-                            py: 2.5,
-                            fontSize: "1.1rem",
-                          }}
-                        >
+                        <TableCell align="center" sx={{ fontWeight: 700, py: 2, fontSize: "1rem" }}>
                           {formatCurrency(reportData.month_summary.total_cash)}
                         </TableCell>
-                        <TableCell
-                          align="center"
-                          sx={{
-                            fontWeight: 700,
-                            py: 2.5,
-                            fontSize: "1.1rem",
-                          }}
-                        >
+                        <TableCell align="center" sx={{ fontWeight: 700, py: 2, fontSize: "1rem" }}>
                           {formatCurrency(reportData.month_summary.total_bank)}
                         </TableCell>
-                        <TableCell
-                          align="center"
-                          sx={{
-                            fontWeight: 700,
-                            py: 2.5,
-                            fontSize: "1.1rem",
-                          }}
-                        >
-                          {formatCurrency(
-                            reportData.month_summary.total_expense,
-                          )}
+                        <TableCell align="center" sx={{ fontWeight: 700, py: 2, fontSize: "1rem" }}>
+                          {formatCurrency(reportData.month_summary.total_expense)}
                         </TableCell>
                         <TableCell
                           align="center"
-                          sx={{
-                            fontWeight: 700,
-                            py: 2.5,
-                            fontSize: "1.1rem",
-                            color: "success.main",
-                          }}
+                          sx={{ fontWeight: 700, py: 2, fontSize: "1rem", color: "success.main" }}
                         >
                           {formatCurrency(reportData.month_summary.net)}
                         </TableCell>

@@ -51,6 +51,7 @@ import {
   ShoppingCart,
   ExternalLink,
   DollarSign,
+  RotateCcw,
 } from "lucide-react";
 
 import supplierPaymentService, {
@@ -411,6 +412,27 @@ const SupplierLedgerPage: React.FC = () => {
               />
             </Box>
 
+            {/* Total Returns */}
+            <Box sx={{ flex: "1 1 180px", minWidth: 0 }}>
+              <StatCard
+                label="المردود"
+                value={formatCurrency(summary.total_returns ?? 0)}
+                icon={<RotateCcw size={20} color="#d97706" />}
+                iconColor="#fffbeb"
+                valueColor="warning.dark"
+              />
+            </Box>
+
+            {/* Net Purchases (total - returns) */}
+            <Box sx={{ flex: "1 1 180px", minWidth: 0 }}>
+              <StatCard
+                label="الصافي"
+                value={formatCurrency(summary.net_purchases ?? summary.total_purchases)}
+                icon={<BarChart3 size={20} color="#4f46e5" />}
+                iconColor="#eef2ff"
+              />
+            </Box>
+
             {/* Balance */}
             <Box sx={{ flex: "1 1 180px", minWidth: 0 }}>
               <StatCard
@@ -479,6 +501,7 @@ const SupplierLedgerPage: React.FC = () => {
                           <TableCell align="right" sx={{ fontWeight: 600, fontSize: 12, color: "text.secondary", whiteSpace: "nowrap" }}>التاريخ</TableCell>
                           <TableCell align="left" sx={{ fontWeight: 600, fontSize: 12, color: "text.secondary", whiteSpace: "nowrap" }}>إجمالي الفاتورة</TableCell>
                           <TableCell align="left" sx={{ fontWeight: 600, fontSize: 12, color: "text.secondary", whiteSpace: "nowrap" }}>إجمالي المدفوع</TableCell>
+                          <TableCell align="left" sx={{ fontWeight: 600, fontSize: 12, color: "text.secondary", whiteSpace: "nowrap" }}>المردود</TableCell>
                           <TableCell align="left" sx={{ fontWeight: 600, fontSize: 12, color: "text.secondary", whiteSpace: "nowrap" }}>الرصيد</TableCell>
                           <TableCell align="center" sx={{ fontWeight: 600, fontSize: 12, color: "text.secondary", whiteSpace: "nowrap" }}>الدفعات</TableCell>
                         </TableRow>
@@ -487,7 +510,7 @@ const SupplierLedgerPage: React.FC = () => {
                       <TableBody>
                         {purchaseEntries.length === 0 ? (
                           <TableRow>
-                            <TableCell colSpan={6} align="center" sx={{ py: 10 }}>
+                            <TableCell colSpan={7} align="center" sx={{ py: 10 }}>
                               <Stack alignItems="center" gap={1.5} color="text.disabled">
                                 <FileText size={40} color="#e2e8f0" />
                                 <Typography variant="body2" fontWeight={500}>لا توجد معاملات مسجّلة</Typography>
@@ -539,11 +562,22 @@ const SupplierLedgerPage: React.FC = () => {
                                   )}
                                 </TableCell>
 
-                                {/* Credit — total paid for this purchase */}
+                                {/* Paid — actual payments made for this purchase (excludes returns) */}
                                 <TableCell align="left" sx={{ whiteSpace: "nowrap" }}>
-                                  {entry.credit > 0 ? (
+                                  {(entry.paid_amount ?? entry.credit) > 0 ? (
                                     <Typography variant="body2" fontWeight={600} color="success.dark">
-                                      {formatCurrency(entry.credit)}
+                                      {formatCurrency(entry.paid_amount ?? entry.credit)}
+                                    </Typography>
+                                  ) : (
+                                    <Typography variant="body2" color="text.disabled">—</Typography>
+                                  )}
+                                </TableCell>
+
+                                {/* Return amount — credited to this purchase from purchase returns */}
+                                <TableCell align="left" sx={{ whiteSpace: "nowrap" }}>
+                                  {(entry.return_amount ?? 0) > 0 ? (
+                                    <Typography variant="body2" fontWeight={600} color="warning.dark">
+                                      {formatCurrency(entry.return_amount ?? 0)}
                                     </Typography>
                                   ) : (
                                     <Typography variant="body2" color="text.disabled">—</Typography>
@@ -591,6 +625,7 @@ const SupplierLedgerPage: React.FC = () => {
                               </Stack>
                             </TableCell>
                             <TableCell align="left" sx={{ fontSize: 13, color: "success.dark" }}>{formatCurrency(summary.total_payments)}</TableCell>
+                            <TableCell align="left" sx={{ fontSize: 13, color: "warning.dark" }}>{formatCurrency(summary.total_returns ?? 0)}</TableCell>
                             <TableCell align="left" sx={{ fontSize: 13, color: isInDebt ? "error.main" : "success.dark" }}>{formatCurrency(summary.balance)}</TableCell>
                             <TableCell />
                           </TableRow>

@@ -39,6 +39,8 @@ export interface LedgerEntry {
   description: string;
   debit: number;
   credit: number;
+  paid_amount?: number;
+  return_amount?: number;
   balance: number;
   reference?: string;
   created_at: string;
@@ -61,6 +63,8 @@ export interface SupplierLedger {
     total_purchases_sdg: number;
     total_purchases_usd: number;
     total_payments: number;
+    total_returns: number;
+    net_purchases: number;
     balance: number;
   };
   ledger_entries: LedgerEntry[];

@@ -24,6 +24,8 @@ export interface PurchaseItem {
   quantity: number; // Original quantity in STOCKING units
   /** @deprecated Stock is in product_warehouse only; may be 0 or omitted */
   remaining_quantity?: number;
+  quantity_returned?: number; // Total quantity already returned to the supplier for this item
+  available_stock?: number; // Current stock of this product in the purchase's warehouse
   unit_cost: string | number; // Cost per STOCKING unit
   cost_per_sellable_unit: string | number; // New: Cost per SELLABLE unit (calculated by backend)
   total_cost: string | number; // Original total cost (quantity_stocking * unit_cost_stocking)

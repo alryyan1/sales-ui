@@ -27,6 +27,7 @@ import {
   AddItemDialog,
   PurchaseHeader,
   PurchaseItemsList,
+  PurchaseReturnDialog,
   AddPurchaseItemData,
   ProductUnitsMap,
 } from "@/components/purchases/manage-items";
@@ -46,6 +47,7 @@ const ManagePurchaseItemsPage: React.FC = () => {
 
   // Dialog states
   const [addItemDialogOpen, setAddItemDialogOpen] = useState(false);
+  const [returnDialogOpen, setReturnDialogOpen] = useState(false);
   const [summaryDialogOpen, setSummaryDialogOpen] = useState(false);
   const [inventoryImpactDialogOpen, setInventoryImpactDialogOpen] =
     useState(false);
@@ -563,6 +565,7 @@ const ManagePurchaseItemsPage: React.FC = () => {
         isReadOnly={isReadOnly}
         onBack={() => navigate("/purchases")}
         onOpenAddDialog={() => setAddItemDialogOpen(true)}
+        onOpenReturnDialog={() => setReturnDialogOpen(true)}
         onAddAllProducts={() => addAllProductsMutation.mutate()}
         onDeleteZeroQuantity={() => deleteZeroQuantityItemsMutation.mutate()}
         onStatusChange={handleStatusChange}
@@ -588,6 +591,19 @@ const ManagePurchaseItemsPage: React.FC = () => {
         onAddItem={handleAddItem}
         isLoading={addItemMutation.isPending}
       />
+
+      {/* Purchase Return Dialog */}
+      {purchase && (
+        <PurchaseReturnDialog
+          open={returnDialogOpen}
+          onClose={() => setReturnDialogOpen(false)}
+          purchase={purchase}
+          onSuccess={() => {
+            queryClient.invalidateQueries({ queryKey: ["purchase", purchaseId] });
+            queryClient.invalidateQueries({ queryKey: ["purchaseItems", purchaseId] });
+          }}
+        />
+      )}
 
       {/* Items List */}
       <PurchaseItemsList

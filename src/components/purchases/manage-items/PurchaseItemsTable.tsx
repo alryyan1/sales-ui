@@ -369,6 +369,33 @@ const PurchaseItemsTable: React.FC<PurchaseItemsTableProps> = ({
         size: 100,
       }),
 
+      // 7b. Returned Quantity column
+      columnHelper.display({
+        id: "quantity_returned",
+        header: "Returned",
+        cell: ({ row }) => {
+          const item = row.original;
+          const returned = item.quantity_returned ?? 0;
+          if (!returned) {
+            return (
+              <Typography variant="caption" color="text.disabled">
+                —
+              </Typography>
+            );
+          }
+          return (
+            <Chip
+              label={returned}
+              size="small"
+              color="warning"
+              variant="outlined"
+              sx={{ height: 20, fontSize: "0.72rem" }}
+            />
+          );
+        },
+        size: 80,
+      }),
+
       // 8. Total Cost column
       columnHelper.display({
         id: "total_cost",

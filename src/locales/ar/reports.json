@@ -147,6 +147,8 @@
     "movementTypeSale": "بيع",
     "movementTypeAdjustment": "تعديل مخزني",
     "movementTypeRequisitionIssue": "صرف طلبية",
+    "movementTypePurchaseReturn": "مردود مشتريات",
+    "movementTypeSaleReturn": "مردود مبيعات",
     "failedToLoadWarehouses": "فشل تحميل المستودعات",
     "failedToLoadLog": "فشل في تحميل السجل",
     "inventoryLogPageTitle": "سجل حركات المخزون",
@@ -269,7 +271,7 @@
     "expiryChartTitle": "الأقرب انتهاءً",
     "expiredBadge": "منتهي",
 
-    "shortagesReportTitle": "الطلبية (النواقص)",
+    "shortagesReportTitle": "المنتجات الناقصة (تحتاج إعادة طلب)",
     "shortagesReportSubtitle": "قائمة بالمنتجات التي نفدت كميتها من المخزون وتحتاج إلى إعادة طلب.",
     "depletedProductsLabel": "المنتجات المخلصة",
     "noShortageProductsFound": "لا توجد منتجات نواقص حالياً. جميع المنتجات متوفرة.",

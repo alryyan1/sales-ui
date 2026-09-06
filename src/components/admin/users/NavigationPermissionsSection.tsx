@@ -88,6 +88,19 @@ const NavigationPermissionsSection: React.FC<
       if (!categories[category]) {
         categories[category] = [];
       }
+
+      // Group items (e.g. "productReports") have no real route of their own —
+      // only their children are actual assignable permissions.
+      if (item.children && item.children.length > 0) {
+        item.children.forEach((child) => {
+          categories[category].push({
+            route: child.to,
+            label: t(child.label),
+          });
+        });
+        return;
+      }
+
       categories[category].push({
         route: item.to,
         label: t(item.label),
