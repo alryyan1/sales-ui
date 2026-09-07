@@ -147,6 +147,9 @@ interface SaleActionsBarProps {
   onRemoveReminder: () => void;
   onChangeSaleDate: (date: string) => void;
   isChangingSaleDate: boolean;
+  /** When true (viewing another cashier's sale for payment only), every mutating action
+   * here — date, export, quote toggle, reminder, delete — is disabled. Print/WhatsApp stay available. */
+  readOnly?: boolean;
 }
 
 export function SaleActionsBar({
@@ -170,6 +173,7 @@ export function SaleActionsBar({
   onRemoveReminder,
   onChangeSaleDate,
   isChangingSaleDate,
+  readOnly = false,
 }: SaleActionsBarProps) {
   const { t: tSaleActionsBar } = useTranslation("saleActionsBar");
   if (!sale) return null;
@@ -180,7 +184,14 @@ export function SaleActionsBar({
         {tSaleActionsBar("saleActionsHash", { id: sale.id })}
       </span>
 
-      <SaleDateEditor saleDate={sale.sale_date} isSaving={isChangingSaleDate} onChange={onChangeSaleDate} />
+      {readOnly ? (
+        <span className="flex h-9 shrink-0 items-center gap-1.5 rounded-md border border-input bg-background px-2.5 text-sm text-foreground">
+          <CalendarDays className="size-3.5 text-muted-foreground" />
+          {sale.sale_date}
+        </span>
+      ) : (
+        <SaleDateEditor saleDate={sale.sale_date} isSaving={isChangingSaleDate} onChange={onChangeSaleDate} />
+      )}
 
       <Button
         type="button"
@@ -243,38 +254,44 @@ export function SaleActionsBar({
         {tSaleActionsBar("whatsapp")}
       </Button>
 
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        disabled={isExportingToFinance}
-        onClick={onExportToFinance}
-        className="gap-1.5"
-      >
-        {isExportingToFinance ? <Loader2 className="size-3.5 animate-spin" /> : <Landmark className="size-3.5" />}
-        {sale.finance_exported_at ? tSaleActionsBar("reExport") : tSaleActionsBar("exportToFinanceSystem")}
-      </Button>
+      {!readOnly && (
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={isExportingToFinance}
+          onClick={onExportToFinance}
+          className="gap-1.5"
+        >
+          {isExportingToFinance ? <Loader2 className="size-3.5 animate-spin" /> : <Landmark className="size-3.5" />}
+          {sale.finance_exported_at ? tSaleActionsBar("reExport") : tSaleActionsBar("exportToFinanceSystem")}
+        </Button>
+      )}
 
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        disabled={isTogglingQuote}
-        onClick={onToggleQuote}
-        className="gap-1.5"
-      >
-        {isTogglingQuote ? <Loader2 className="size-3.5 animate-spin" /> : <Tag className="size-3.5" />}
-        {sale.is_quote ? tSaleActionsBar("convertToInvoice") : tSaleActionsBar("convertToQuote")}
-      </Button>
+      {!readOnly && (
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={isTogglingQuote}
+          onClick={onToggleQuote}
+          className="gap-1.5"
+        >
+          {isTogglingQuote ? <Loader2 className="size-3.5 animate-spin" /> : <Tag className="size-3.5" />}
+          {sale.is_quote ? tSaleActionsBar("convertToInvoice") : tSaleActionsBar("convertToQuote")}
+        </Button>
+      )}
 
-      <ReminderButton
-        reminderDate={reminderDate}
-        reminderLoading={reminderLoading}
-        onSetReminder={onSetReminder}
-        onRemoveReminder={onRemoveReminder}
-      />
+      {!readOnly && (
+        <ReminderButton
+          reminderDate={reminderDate}
+          reminderLoading={reminderLoading}
+          onSetReminder={onSetReminder}
+          onRemoveReminder={onRemoveReminder}
+        />
+      )}
 
-      {canDeleteSale && (
+      {canDeleteSale && !readOnly && (
         <Button
           type="button"
           variant="outline"

@@ -83,6 +83,8 @@ interface SaleSummaryPanelProps {
   fullPaymentLoading: boolean;
   handleFullPayment: () => void;
   canPayment?: boolean;
+  /** Lets a cashier settle payment on another cashier's sale — never lets them edit it. */
+  canPayAllShiftSales?: boolean;
   canCancelPayment?: boolean;
   canDiscount?: boolean;
   handleSaleDateChange: (date: string) => Promise<void>;
@@ -179,6 +181,7 @@ export const SaleSummaryPanel: React.FC<SaleSummaryPanelProps> = ({
   handleExportToFinance,
   isExportingToFinance,
   canPayment = true,
+  canPayAllShiftSales = false,
   canCancelPayment = true,
   canDiscount = true,
 }) => {
@@ -190,9 +193,12 @@ export const SaleSummaryPanel: React.FC<SaleSummaryPanelProps> = ({
   // they otherwise hold the "cancel payment" permission.
   const isSaleOwner =
     !!user?.id && !!selectedSale?.user_id && selectedSale.user_id === user.id;
+  // Adding payment (not cancelling one) is the one action a permitted cashier may do
+  // on another cashier's sale.
+  const canSettleThisSale = isSaleOwner || canPayAllShiftSales;
   const canDeleteThisSalePayment = canCancelPayment && isSaleOwner;
-  const canPayThisSale = canPayment && isSaleOwner;
-  const notSaleOwnerPaymentTooltip = !isSaleOwner ? tSummary("onlySaleCreatorCanPay") : "";
+  const canPayThisSale = canPayment && canSettleThisSale;
+  const notSaleOwnerPaymentTooltip = !canSettleThisSale ? tSummary("onlySaleCreatorCanPay") : "";
   const { getSetting } = useSettings();
   const activePaymentMethods = parseActivePaymentMethods(getSetting("pos_active_payment_methods"));
   const currencyCode = getSetting("currency_code", "SDG") as string;
@@ -322,6 +328,7 @@ export const SaleSummaryPanel: React.FC<SaleSummaryPanelProps> = ({
                 <IconButton
                   size="small"
                   onClick={handleToggleQuote}
+                  disabled={!isSaleOwner}
                   sx={{
                     p: 0.25,
                     color: selectedSale.is_quote ? "warning.light" : "rgba(255,255,255,0.5)",
@@ -346,7 +353,7 @@ export const SaleSummaryPanel: React.FC<SaleSummaryPanelProps> = ({
                   <IconButton
                     size="small"
                     onClick={handleExportToFinance}
-                    disabled={isExportingToFinance}
+                    disabled={isExportingToFinance || !isSaleOwner}
                     sx={{
                       p: 0.25,
                       color: selectedSale.finance_export_error
@@ -515,7 +522,7 @@ export const SaleSummaryPanel: React.FC<SaleSummaryPanelProps> = ({
               )}
               {saleDateLoading
                 ? <CircularProgress size={10} sx={{ color: "rgba(255,255,255,0.5)" }} />
-                : (
+                : isSaleOwner && (
                   <IconButton size="small" onClick={() => setDateEditing(true)}
                     sx={{ p: 0, color: "rgba(255,255,255,0.35)", "&:hover": { color: "rgba(255,255,255,0.8)" } }}>
                     <CreateIcon sx={{ fontSize: 11 }} />
@@ -583,7 +590,7 @@ export const SaleSummaryPanel: React.FC<SaleSummaryPanelProps> = ({
             }}
             isOptionEqualToValue={(option, value) => option.id === value.id}
             loading={clientSearchLoading}
-            disabled={!selectedSale}
+            disabled={!selectedSale || !isSaleOwner}
             freeSolo selectOnFocus clearOnBlur handleHomeEndKeys
             disableClearable={
               (selectedSale?.payments?.length ?? 0) > 0 &&
@@ -653,7 +660,7 @@ export const SaleSummaryPanel: React.FC<SaleSummaryPanelProps> = ({
             <IconButton
               size="small"
               onClick={handleApplyDiscount}
-              disabled={!canDiscount || discountLoading || !discountValue.trim() || (selectedSale.items?.length ?? 0) === 0 || (selectedSale.payments?.length ?? 0) > 0}
+              disabled={!canDiscount || !isSaleOwner || discountLoading || !discountValue.trim() || (selectedSale.items?.length ?? 0) === 0 || (selectedSale.payments?.length ?? 0) > 0}
               sx={{ bgcolor: "success.main", color: "white", "&:hover": { bgcolor: "success.dark" }, "&.Mui-disabled": { bgcolor: "grey.200" }, width: 28, height: 28, borderRadius: 1 }}
             >
               {discountLoading ? <CircularProgress size={14} color="inherit" /> : <CheckIcon sx={{ fontSize: 16 }} />}
@@ -664,7 +671,7 @@ export const SaleSummaryPanel: React.FC<SaleSummaryPanelProps> = ({
                 variant="text"
                 color="error"
                 onClick={handleRemoveDiscount}
-                disabled={!canDiscount || discountLoading || (selectedSale.payments?.length ?? 0) > 0}
+                disabled={!canDiscount || !isSaleOwner || discountLoading || (selectedSale.payments?.length ?? 0) > 0}
                 sx={{ fontSize: "0.65rem", px: 0.5, minWidth: 0, whiteSpace: "nowrap" }}
               >
                 {tCommon("cancel")}

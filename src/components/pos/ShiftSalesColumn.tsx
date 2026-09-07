@@ -12,9 +12,15 @@ interface ShiftSalesColumnProps {
   activeSaleId?: number | null;
   onSelectSale: (sale: Sale) => void;
   canDeleteSale?: boolean;
+  /** Current user's id — the delete action only ever applies to sales this user created,
+   * even when `canDeleteSale` is granted and the list includes other cashiers' sales. */
+  currentUserId?: number | null;
   onDeleteSale?: (sale: Sale) => void;
   deletingSaleId?: number | null;
   loadingSaleId?: number | null;
+  /** True when the current user can settle payments across the whole shift, so `sales` includes
+   * invoices from every cashier rather than just their own. */
+  showAllCashiers?: boolean;
 }
 
 export function ShiftSalesColumn({
@@ -24,9 +30,11 @@ export function ShiftSalesColumn({
   activeSaleId = null,
   onSelectSale,
   canDeleteSale = false,
+  currentUserId = null,
   onDeleteSale,
   deletingSaleId = null,
   loadingSaleId = null,
+  showAllCashiers = false,
 }: ShiftSalesColumnProps) {
   const { t } = useTranslation("shiftSalesColumn");
 
@@ -36,6 +44,15 @@ export function ShiftSalesColumn({
         {t("shiftSales")}
         {isFetching && !isLoading && <Loader2 className="size-3 animate-spin" />}
       </span>
+      {showAllCashiers && (
+        <span
+          className="flex items-center justify-center gap-1 px-0.5 text-center text-[10px] text-muted-foreground"
+          title={t("allCashiersTooltip")}
+        >
+          <Users className="size-3" />
+          {t("allCashiersLabel")}
+        </span>
+      )}
 
       {isLoading ? (
         <div className="flex justify-center py-2">
@@ -54,6 +71,7 @@ export function ShiftSalesColumn({
           const isExportedToFinance = !!sale.finance_exported_at;
           const isDeleting = deletingSaleId === sale.id;
           const isSaleLoading = loadingSaleId === sale.id;
+          const canDeleteThisSale = canDeleteSale && (currentUserId == null || sale.user_id === currentUserId);
           return (
             <div key={sale.id} className="group relative self-center">
               <button
@@ -102,7 +120,7 @@ export function ShiftSalesColumn({
                   </span>
                 )}
               </button>
-              {canDeleteSale && (
+              {canDeleteThisSale && (
                 <button
                   type="button"
                   disabled={isDeleting}

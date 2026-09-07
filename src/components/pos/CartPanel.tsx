@@ -47,6 +47,8 @@ interface CartPanelProps {
   canCancelPayment?: boolean;
   deletingPaymentId?: number | null;
   onDeletePayment?: (paymentId: number) => void;
+  /** When true, item quantity/removal and discount editing are locked — only payment stays active. */
+  readOnly?: boolean;
 }
 
 function DiscountPopover({
@@ -268,6 +270,7 @@ export function CartPanel({
   canCancelPayment = false,
   deletingPaymentId = null,
   onDeletePayment,
+  readOnly = false,
 }: CartPanelProps) {
   const { t } = useTranslation("pos");
   const { t: tCartPanel } = useTranslation("cartPanel");
@@ -292,7 +295,7 @@ export function CartPanel({
             </span>
           )}
         </h2>
-        {items.length > 0 && (
+        {items.length > 0 && !readOnly && (
           <Button
             variant="ghost"
             size="sm"
@@ -330,7 +333,7 @@ export function CartPanel({
               key={item.localId}
               item={item}
               selected={selectedLineId === item.localId}
-              disabled={isCreatingSale}
+              disabled={isCreatingSale || readOnly}
               onSelect={() => onSelectLine(item.localId)}
               onQuantityChange={(q) => onQuantityChange(item, q)}
               onRemove={() => onRemoveItem(item)}
@@ -347,7 +350,7 @@ export function CartPanel({
           </div>
 
           <div className="flex items-center justify-between text-base">
-            {canDiscount && ticket ? (
+            {canDiscount && ticket && !readOnly ? (
               <DiscountPopover
                 ticket={ticket}
                 disabled={isCreatingSale}

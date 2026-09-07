@@ -2,5 +2,7 @@
   "shiftSales": "مبيعات الوردية",
   "noSales": "لا توجد مبيعات",
   "exportedToFinanceTooltip": "تم تصديرها إلى النظام المالي",
-  "deleteSaleAriaLabel": "حذف الفاتورة"
+  "deleteSaleAriaLabel": "حذف الفاتورة",
+  "allCashiersLabel": "كل الكاشيرين",
+  "allCashiersTooltip": "تعرض هذه القائمة فواتير كل الكاشيرين في هذه الوردية، ويمكنك سدادها فقط"
 }

@@ -54,6 +54,11 @@ const PERMISSION_NAV_ROUTES: Record<string, string[]> = {
   "manage-backups": ["/admin/backups"],
 };
 
+// Permissions that are always granted to every logged-in user, regardless of role/permission
+// assignment. Kept out of the Roles admin UI (see RolesListPage.tsx) since there's nothing to
+// toggle — hasPermission() always resolves them to true here.
+const ALWAYS_GRANTED_PERMISSIONS = new Set(["view-purchases"]);
+
 /**
  * Custom hook providing utility functions for checking user roles and permissions.
  */
@@ -91,6 +96,8 @@ export const useAuthorization = () => {
     const permissionsToCheck = Array.isArray(permissionOrPermissions)
       ? permissionOrPermissions
       : [permissionOrPermissions];
+
+    if (permissionsToCheck.some((p) => ALWAYS_GRANTED_PERMISSIONS.has(p))) return true;
 
     return permissions.some((p) => permissionsToCheck.includes(p));
   };

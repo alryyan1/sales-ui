@@ -82,6 +82,7 @@ const PosPage: React.FC = () => {
   const canOpenShift = hasPermission("فتح ورديه");
   const canCloseShift = hasPermission("اغلاق ورديه");
   const canDeleteSale = hasPermission("حذف فاتورة");
+  const canPayAllShiftSales = hasPermission("سداد فواتير كل المستخدمين");
   const hasWarehouse = user?.warehouse_id != null;
   const isHttpBusy = useHttpActivity();
 
@@ -121,6 +122,10 @@ const PosPage: React.FC = () => {
   const [savingSale, setSavingSale] = useState(false);
   const [deletingPaymentId, setDeletingPaymentId] = useState<number | null>(null);
   const isEditingSale = editingSaleId != null;
+  // A sale loaded for editing that belongs to a different cashier — only reachable when
+  // `canPayAllShiftSales` is granted, since otherwise the shift sales list never surfaces it.
+  // Every mutation path (items/discount/client/date/delete) must stay blocked for it; only payment is allowed.
+  const isForeignSale = isEditingSale && !!editingSale && !!user && Number(editingSale.user_id) !== Number(user.id);
 
   // ── Local-only draft cart state (no server sale exists until handleCompleteSale) ──
   const ticketSeqRef = useRef(1);
@@ -894,8 +899,12 @@ const PosPage: React.FC = () => {
     if (isCreatingSale || savingSale) return;
     if (isEditingSale) {
       if (!editingSaleId) return;
-      const saved = await saveEditingSale({ silent: true });
-      if (!saved) return;
+      // A foreign sale (another cashier's) may only be paid, never edited — skip
+      // saveEditingSale entirely so pending cart/discount changes are never persisted.
+      if (!isForeignSale) {
+        const saved = await saveEditingSale({ silent: true });
+        if (!saved) return;
+      }
       setCreateSaleError(null);
       setPaymentOpen(true);
       return;
@@ -907,15 +916,22 @@ const PosPage: React.FC = () => {
     }
     setCreateSaleError(null);
     setPaymentOpen(true);
-  }, [isCreatingSale, savingSale, isEditingSale, editingSaleId, saveEditingSale, activeTicket, hasWarehouse, t]);
+  }, [isCreatingSale, savingSale, isEditingSale, editingSaleId, isForeignSale, saveEditingSale, activeTicket, hasWarehouse, t]);
 
   const handleQuickCashPay = useCallback(async () => {
     if (isCreatingSale || savingSale) return;
     if (isEditingSale) {
       if (!editingSaleId) return;
-      const saved = await saveEditingSale({ silent: true });
-      if (!saved) return;
-      const due = Math.max(0, Number(saved.due_amount ?? 0));
+      // A foreign sale (another cashier's) may only be paid, never edited — skip
+      // saveEditingSale and use the sale's own due_amount instead of a freshly-saved one.
+      let due: number;
+      if (isForeignSale) {
+        due = Math.max(0, Number(editingSale?.due_amount ?? 0));
+      } else {
+        const saved = await saveEditingSale({ silent: true });
+        if (!saved) return;
+        due = Math.max(0, Number(saved.due_amount ?? 0));
+      }
       if (due <= 0) return;
       await handleAddPaymentToEditingSale([{ method: defaultPaymentMethod, amount: due }]);
       return;
@@ -929,6 +945,8 @@ const PosPage: React.FC = () => {
     savingSale,
     isEditingSale,
     editingSaleId,
+    isForeignSale,
+    editingSale,
     saveEditingSale,
     handleAddPaymentToEditingSale,
     activeTicket,
@@ -1116,10 +1134,16 @@ const PosPage: React.FC = () => {
             {editingSale && (
               <>
                 <span className="text-sm text-foreground">{t("editingSaleHash", { id: editingSale.id })}</span>
-                <Button variant="secondary" size="sm" disabled={savingSale} onClick={saveEditingSale} className="gap-1">
-                  {savingSale ? <Loader2 className="size-3 animate-spin" /> : null}
-                  {t("saveEdits")}
-                </Button>
+                {isForeignSale ? (
+                  <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800 dark:bg-amber-950/40 dark:text-amber-300">
+                    {t("foreignSaleBadge", { name: editingSale.user_name ?? "" })}
+                  </span>
+                ) : (
+                  <Button variant="secondary" size="sm" disabled={savingSale} onClick={saveEditingSale} className="gap-1">
+                    {savingSale ? <Loader2 className="size-3 animate-spin" /> : null}
+                    {t("saveEdits")}
+                  </Button>
+                )}
                 <Button variant="outline" size="sm" disabled={loadingSale || savingSale} onClick={clearEditing}>
                   {t("cancelEdit")}
                 </Button>
@@ -1201,6 +1225,7 @@ const PosPage: React.FC = () => {
         onRemoveReminder={handleRemoveReminder}
         onChangeSaleDate={handleChangeSaleDate}
         isChangingSaleDate={isChangingSaleDate}
+        readOnly={isForeignSale}
       />
 
       {/* Main workspace */}
@@ -1212,6 +1237,8 @@ const PosPage: React.FC = () => {
           activeSaleId={activeSale?.id ?? null}
           onSelectSale={(sale) => loadSaleForEditing(sale.id)}
           canDeleteSale={canDeleteSale}
+          currentUserId={user?.id}
+          showAllCashiers={canPayAllShiftSales}
           onDeleteSale={(sale) => setSaleToDelete(sale)}
           deletingSaleId={isDeletingSale ? saleToDelete?.id ?? null : null}
           loadingSaleId={loadingSaleId}
@@ -1222,7 +1249,7 @@ const PosPage: React.FC = () => {
             usdFactor={usdFactor}
             showOutOfStock={showOutOfStock}
             showExpired={showExpired}
-            disabled={!activeTicket || isCreatingSale}
+            disabled={!activeTicket || isCreatingSale || isForeignSale}
             cartQuantities={cartQuantities}
             onAddProduct={handleAddProduct}
           />
@@ -1244,7 +1271,8 @@ const PosPage: React.FC = () => {
             isCreatingSale={isCreatingSale || savingSale}
             dueAmount={editingDueAmount}
             payments={isEditingSale ? editingSale?.payments ?? [] : null}
-            canCancelPayment={canCancelPayment}
+            canCancelPayment={canCancelPayment && !isForeignSale}
+            readOnly={isForeignSale}
             deletingPaymentId={deletingPaymentId}
             onDeletePayment={handleDeleteEditingPayment}
           />

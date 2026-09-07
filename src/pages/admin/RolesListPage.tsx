@@ -224,7 +224,11 @@ const RolesListPage: React.FC = () => {
     ? {
         mode: panelMode,
         role: selectedRole,
-        availablePermissions: permissionsQuery.data ?? [],
+        // "view-purchases" is always granted to everyone (see useAuthorization.hasPermission)
+        // so there's nothing to toggle for it — hide it from the assignment checklist.
+        availablePermissions: (permissionsQuery.data ?? []).filter(
+          (p) => p.name !== "view-purchases"
+        ),
         loadingPermissions: permissionsQuery.isLoading,
         permissionsError: permissionsQuery.isError,
         onCreate: (data: Parameters<typeof createMutation.mutateAsync>[0]) =>

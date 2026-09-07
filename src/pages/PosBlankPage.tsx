@@ -129,6 +129,7 @@ const PosBlankPage: React.FC = () => {
   const canDeleteSale = hasPermission('حذف فاتورة');
   const canOpenShift = hasPermission('فتح ورديه');
   const canCloseShift = hasPermission('اغلاق ورديه');
+  const canPayAllShiftSales = hasPermission('سداد فواتير كل المستخدمين');
   const firebaseCollectionName = getSetting(
     "firebase_collection_name",
     "none",
@@ -150,6 +151,11 @@ const PosBlankPage: React.FC = () => {
   const [sales, setSales] = useState<Sale[]>([]);
   const [salesLoading, setSalesLoading] = useState(false);
   const [selectedSale, setSelectedSale] = useState<Sale | null>(null);
+  // True when the selected sale belongs to a different cashier. Every mutation (items,
+  // discount, client, date, delete) must stay owner-only regardless; only payment is
+  // allowed cross-cashier, and only when `canPayAllShiftSales` is granted.
+  const isForeignSale =
+    !!selectedSale && selectedSale.user_id != null && selectedSale.user_id !== user?.id;
   const [productOptions, setProductOptions] = useState<Product[]>([]);
   const [productSearchLoading, setProductSearchLoading] = useState(false);
   const [productInputValue, setProductInputValue] = useState("");
@@ -478,7 +484,7 @@ const PosBlankPage: React.FC = () => {
 
   const handleAddPayment = useCallback(async () => {
     if (!selectedSale) return;
-    if (selectedSale.user_id != null && selectedSale.user_id !== user?.id) {
+    if (isForeignSale && !canPayAllShiftSales) {
       toast.error(t("onlySaleCreatorCanPay"));
       return;
     }
@@ -525,7 +531,7 @@ const PosBlankPage: React.FC = () => {
     } finally {
       setAddPaymentLoading(false);
     }
-  }, [selectedSale, newPaymentMethod, newPaymentAmount, user?.id]);
+  }, [selectedSale, newPaymentMethod, newPaymentAmount, user?.id, isForeignSale, canPayAllShiftSales]);
 
   // Page-level: plus key adds payment when add-payment is available (skip when focus is in input/textarea/select)
   useEffect(() => {
@@ -636,7 +642,7 @@ const PosBlankPage: React.FC = () => {
 
   const handleFullPayment = useCallback(async () => {
     if (!selectedSale) return;
-    if (selectedSale.user_id != null && selectedSale.user_id !== user?.id) {
+    if (isForeignSale && !canPayAllShiftSales) {
       toast.error(t("onlySaleCreatorCanPay"));
       return;
     }
@@ -679,7 +685,7 @@ const PosBlankPage: React.FC = () => {
     } finally {
       setFullPaymentLoading(false);
     }
-  }, [selectedSale, newPaymentMethod, user?.id]);
+  }, [selectedSale, newPaymentMethod, user?.id, isForeignSale, canPayAllShiftSales]);
 
   const handleQuantityChange = useCallback(
     async (item: SaleItem, newQuantity: number) => {
@@ -738,7 +744,7 @@ const PosBlankPage: React.FC = () => {
         return;
       }
 
-      if (selectedSale.user_id != null && selectedSale.user_id !== user?.id) {
+      if (isForeignSale) {
         toast.error(t("onlySaleCreatorCanAddItems"));
         return;
       }
@@ -777,7 +783,7 @@ const PosBlankPage: React.FC = () => {
         setAddProductLoading(false);
       }
     },
-    [selectedSale, getSetting, user?.id],
+    [selectedSale, getSetting, user?.id, isForeignSale],
   );
 
   const handleAddProductByBarcode = useCallback(
@@ -1849,11 +1855,7 @@ const PosBlankPage: React.FC = () => {
             onInputValueChange={setProductInputValue}
             options={productOptions}
             loading={productSearchLoading}
-            disabled={
-              !selectedSale ||
-              addProductLoading ||
-              (selectedSale.user_id != null && selectedSale.user_id !== user?.id)
-            }
+            disabled={!selectedSale || addProductLoading || isForeignSale}
             addLoading={addProductLoading}
             onAddByBarcode={handleAddProductByBarcode}
             onSelectProduct={handleAddProductToSale}
@@ -1991,13 +1993,13 @@ const PosBlankPage: React.FC = () => {
                             onKeyDown={(e) => {
                               if (e.key === "Enter") handleBatchQuantityUpdate();
                             }}
-                            disabled={isBatchUpdating || (selectedSale.payments?.length ?? 0) > 0}
+                            disabled={isBatchUpdating || isForeignSale || (selectedSale.payments?.length ?? 0) > 0}
                           />
                           <Button
                             size="small"
                             variant="contained"
                             onClick={handleBatchQuantityUpdate}
-                            disabled={isBatchUpdating || !batchQuantity || (selectedSale.payments?.length ?? 0) > 0}
+                            disabled={isBatchUpdating || !batchQuantity || isForeignSale || (selectedSale.payments?.length ?? 0) > 0}
                           >
                             {isBatchUpdating ? <CircularProgress size={20} color="inherit" /> : t("updateAllButton")}
                           </Button>
@@ -2012,6 +2014,7 @@ const PosBlankPage: React.FC = () => {
                           disabled={
                             removeAllItemsLoading ||
                             isBatchUpdating ||
+                            isForeignSale ||
                             (selectedSale.payments?.length ?? 0) > 0
                           }
                           aria-label={t("removeAllItemsButton")}
@@ -2019,7 +2022,7 @@ const PosBlankPage: React.FC = () => {
                           {removeAllItemsLoading ? t("loadingShort") : t("removeAllItemsButton")}
                         </Button>
                       )}
-                      {canDeleteSale && (
+                      {canDeleteSale && !isForeignSale && (
                         <Button
                           size="small"
                           color="error"
@@ -2043,8 +2046,9 @@ const PosBlankPage: React.FC = () => {
                     onPriceChange={handlePriceChange}
                     deletingItemId={deletingSaleItemId}
                     onDeleteItem={handleDeleteSaleItem}
-                    canDeleteItems={canDeleteSaleItem && (selectedSale.payments?.length ?? 0) === 0}
+                    canDeleteItems={canDeleteSaleItem && !isForeignSale && (selectedSale.payments?.length ?? 0) === 0}
                     disableQuantityAndPriceEdit={
+                      isForeignSale ||
                       Math.abs(
                         Number(selectedSale.paid_amount ?? 0) -
                         Number(selectedSale.total_amount ?? 0),
@@ -2097,6 +2101,7 @@ const PosBlankPage: React.FC = () => {
             fullPaymentLoading={fullPaymentLoading}
             handleFullPayment={handleFullPayment}
             canPayment={canPayment}
+            canPayAllShiftSales={canPayAllShiftSales}
             canCancelPayment={canCancelPayment}
             canDiscount={canDiscount}
             handleSaleDateChange={handleSaleDateChange}

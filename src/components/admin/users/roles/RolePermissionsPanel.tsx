@@ -243,11 +243,21 @@ export function RolePermissionsPanel({
           name="permissions"
           render={({ field, fieldState }) => {
             const selected = new Set(field.value);
+            // Count against the visible list only — field.value may still carry a permission
+            // hidden from this checklist (e.g. "view-purchases", granted to everyone regardless).
+            const visibleSelectedCount = availablePermissions.filter((p) =>
+              selected.has(p.name)
+            ).length;
             const toggle = (name: string, checked: boolean) => {
               field.onChange(
                 checked ? [...field.value, name] : field.value.filter((p) => p !== name)
               );
             };
+            // Permissions selected but not shown in this checklist (e.g. "view-purchases")
+            // must survive "select all" / "clear all" untouched.
+            const hiddenSelected = field.value.filter(
+              (p) => !availablePermissions.some((ap) => ap.name === p)
+            );
 
             return (
               <div className="space-y-6">
@@ -255,7 +265,7 @@ export function RolePermissionsPanel({
                   <div>
                     <h3 className="text-sm font-semibold text-foreground">الصلاحيات</h3>
                     <p className="text-xs text-muted-foreground">
-                      {selected.size} من {availablePermissions.length} محددة
+                      {visibleSelectedCount} من {availablePermissions.length} محددة
                     </p>
                   </div>
                   <div className="flex gap-1">
@@ -264,7 +274,9 @@ export function RolePermissionsPanel({
                       variant="ghost"
                       size="xs"
                       disabled={isSubmitting || loadingPermissions}
-                      onClick={() => field.onChange(availablePermissions.map((p) => p.name))}
+                      onClick={() =>
+                        field.onChange([...availablePermissions.map((p) => p.name), ...hiddenSelected])
+                      }
                     >
                       تحديد الكل
                     </Button>
@@ -273,7 +285,7 @@ export function RolePermissionsPanel({
                       variant="ghost"
                       size="xs"
                       disabled={isSubmitting || loadingPermissions}
-                      onClick={() => field.onChange([])}
+                      onClick={() => field.onChange(hiddenSelected)}
                     >
                       إلغاء الكل
                     </Button>

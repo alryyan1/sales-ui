@@ -262,6 +262,7 @@
   "editingSaleHash": "تعديل فاتورة #{{id}}",
   "saveEdits": "حفظ التعديلات",
   "cancelEdit": "إلغاء التعديل",
+  "foreignSaleBadge": "فاتورة الكاشير: {{name}} — عرض وسداد فقط",
   "shiftSummaryHash": "ملخص وردية #{{id}}",
   "shiftHash": "وردية #{{id}}",
   "shiftReportPdf": "تقرير الوردية PDF",

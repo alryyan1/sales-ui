@@ -262,6 +262,7 @@
   "editingSaleHash": "Editing sale #{{id}}",
   "saveEdits": "Save Edits",
   "cancelEdit": "Cancel Edit",
+  "foreignSaleBadge": "Cashier: {{name}} — view & pay only",
   "shiftSummaryHash": "Shift #{{id}} Summary",
   "shiftHash": "Shift #{{id}}",
   "shiftReportPdf": "Shift Report PDF",

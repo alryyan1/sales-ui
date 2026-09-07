@@ -2,5 +2,7 @@
   "shiftSales": "Shift Sales",
   "noSales": "No sales",
   "exportedToFinanceTooltip": "Exported to the financial system",
-  "deleteSaleAriaLabel": "Delete invoice"
+  "deleteSaleAriaLabel": "Delete invoice",
+  "allCashiersLabel": "All cashiers",
+  "allCashiersTooltip": "This list shows every cashier's invoices for this shift — you can only settle payment on them"
 }
