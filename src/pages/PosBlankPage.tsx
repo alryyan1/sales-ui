@@ -36,6 +36,7 @@ import { Client } from "@/services/clientService";
 import { useClients } from "@/hooks/useClients";
 import reportService from "@/services/reportService";
 import { formatNumber } from "@/constants";
+import { getRealtimeSocket } from "@/lib/realtimeSocket";
 import { SaleItemsTable } from "@/components/sales/SaleItemsTable";
 import { PosSalesColumn } from "@/components/sales/PosSalesColumn";
 
@@ -310,6 +311,30 @@ const PosBlankPage: React.FC = () => {
   useEffect(() => {
     fetchSales();
   }, [fetchSales]);
+
+  // Live sale/payment sync via the standalone realtime relay (sales-api/realtime-server).
+  // No-ops when VITE_REALTIME_PORT isn't configured (getRealtimeSocket returns null).
+  useEffect(() => {
+    const socket = getRealtimeSocket();
+    if (!socket) return;
+
+    const handleSaleCreated = (data: { shift_id: number | null; sale: Sale }) => {
+      if (!shift?.is_open || data.shift_id !== shift.id) return;
+      setSales((prev) => (prev.some((s) => s.id === data.sale.id) ? prev : [data.sale, ...prev]));
+    };
+
+    const handleSaleUpdated = (data: { sale: Sale }) => {
+      setSales((prev) => prev.map((s) => (s.id === data.sale.id ? data.sale : s)));
+      setSelectedSale((prev) => (prev?.id === data.sale.id ? data.sale : prev));
+    };
+
+    socket.on("sale.created", handleSaleCreated);
+    socket.on("sale.updated", handleSaleUpdated);
+    return () => {
+      socket.off("sale.created", handleSaleCreated);
+      socket.off("sale.updated", handleSaleUpdated);
+    };
+  }, [shift?.id, shift?.is_open]);
 
   useEffect(() => {
     if (!productInputValue.trim()) {

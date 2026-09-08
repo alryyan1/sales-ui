@@ -4,6 +4,11 @@ export const schema = import.meta.env.VITE_API_SCHEMA;
 export const host = import.meta.env.VITE_API_HOST;
 export const projectFolder = import.meta.env.VITE_PROJECT_FOLDER;
 
+// Realtime relay server (see sales-api/realtime-server) — reuses the same host as the API,
+// just a different port. Unset (no VITE_REALTIME_PORT) means the feature stays off.
+export const realtimePort = import.meta.env.VITE_REALTIME_PORT;
+export const realtimeUrl = realtimePort ? `${schema}://${host}:${realtimePort}` : null;
+
 export function blurForNoramlUsers() {
   // return classname has filter properties
   return "blurForNormalUsers";
