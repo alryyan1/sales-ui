@@ -31,6 +31,6 @@
   "paymentMethodOcash": "O Cash",
   "paymentMethodBankTransfer": "Bank Transfer",
   "paymentMethodCard": "Card",
-  "onlySaleCreatorCanDeletePayment": "Only the user who created this sale can delete its payments",
+  "onlySaleCreatorCanDeletePayment": "Only the user who recorded this payment can cancel it",
   "onlySaleCreatorCanPay": "Only the user who created this sale can add payments to it"
 }

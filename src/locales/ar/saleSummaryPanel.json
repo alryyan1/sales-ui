@@ -31,6 +31,6 @@
   "paymentMethodOcash": "أوكاش",
   "paymentMethodBankTransfer": "تحويل بنكي",
   "paymentMethodCard": "بطاقة",
-  "onlySaleCreatorCanDeletePayment": "لا يمكن حذف الدفعة إلا من قبل من أنشأ عملية البيع",
+  "onlySaleCreatorCanDeletePayment": "لا يمكن إلغاء الدفعة إلا من قبل من سجّلها",
   "onlySaleCreatorCanPay": "لا يمكن إضافة دفعة إلا من قبل من أنشأ عملية البيع"
 }

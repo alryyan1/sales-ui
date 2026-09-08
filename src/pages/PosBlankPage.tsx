@@ -328,11 +328,18 @@ const PosBlankPage: React.FC = () => {
       setSelectedSale((prev) => (prev?.id === data.sale.id ? data.sale : prev));
     };
 
+    const handleSaleDeleted = (data: { id: number }) => {
+      setSales((prev) => prev.filter((s) => s.id !== data.id));
+      setSelectedSale((prev) => (prev?.id === data.id ? null : prev));
+    };
+
     socket.on("sale.created", handleSaleCreated);
     socket.on("sale.updated", handleSaleUpdated);
+    socket.on("sale.deleted", handleSaleDeleted);
     return () => {
       socket.off("sale.created", handleSaleCreated);
       socket.off("sale.updated", handleSaleUpdated);
+      socket.off("sale.deleted", handleSaleDeleted);
     };
   }, [shift?.id, shift?.is_open]);
 

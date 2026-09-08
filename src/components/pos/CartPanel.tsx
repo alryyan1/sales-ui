@@ -45,10 +45,8 @@ interface CartPanelProps {
   /** Payments already recorded on the sale being edited. Null/omitted when creating a new sale. */
   payments?: Payment[] | null;
   canCancelPayment?: boolean;
-  /** True when the current user owns the sale — they may cancel any payment on it. When false
-   * (a foreign sale being paid via "سداد فواتير كل المستخدمين"), only payments this user
-   * personally recorded (matched via `currentUserId`) may be cancelled. */
-  isSaleOwner?: boolean;
+  /** Only the user who personally recorded a payment (matched via `currentUserId`) may
+   * cancel it — not even the sale's owner or an admin can cancel someone else's payment. */
   currentUserId?: number | null;
   deletingPaymentId?: number | null;
   onDeletePayment?: (paymentId: number) => void;
@@ -273,7 +271,6 @@ export function CartPanel({
   dueAmount = null,
   payments = null,
   canCancelPayment = false,
-  isSaleOwner = true,
   currentUserId = null,
   deletingPaymentId = null,
   onDeletePayment,
@@ -417,7 +414,7 @@ export function CartPanel({
                         type="button"
                         disabled={
                           !canCancelPayment ||
-                          !(isSaleOwner || (currentUserId != null && p.user_id === currentUserId)) ||
+                          !(currentUserId != null && p.user_id === currentUserId) ||
                           deletingPaymentId === p.id
                         }
                         onClick={() => onDeletePayment(p.id!)}

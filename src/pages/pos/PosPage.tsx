@@ -1293,7 +1293,6 @@ const PosPage: React.FC = () => {
             dueAmount={editingDueAmount}
             payments={isEditingSale ? editingSale?.payments ?? [] : null}
             canCancelPayment={canCancelPayment}
-            isSaleOwner={!isForeignSale}
             currentUserId={user?.id}
             readOnly={isForeignSale}
             deletingPaymentId={deletingPaymentId}

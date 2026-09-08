@@ -198,10 +198,10 @@ export const SaleSummaryPanel: React.FC<SaleSummaryPanelProps> = ({
   const canSettleThisSale = isSaleOwner || canPayAllShiftSales;
   const canPayThisSale = canPayment && canSettleThisSale;
   const notSaleOwnerPaymentTooltip = !canSettleThisSale ? tSummary("onlySaleCreatorCanPay") : "";
-  // The sale owner may cancel any payment on their sale; someone who recorded a payment on a
-  // foreign sale (via "سداد فواتير كل المستخدمين") may only cancel that payment of theirs.
+  // Only the exact user who recorded a payment may cancel it — not even the sale's owner
+  // or an admin can cancel someone else's payment.
   const canCancelThisPayment = (p: Payment) =>
-    canCancelPayment && (isSaleOwner || (!!user?.id && p.user_id === user.id));
+    canCancelPayment && !!user?.id && p.user_id === user.id;
   const { getSetting } = useSettings();
   const activePaymentMethods = parseActivePaymentMethods(getSetting("pos_active_payment_methods"));
   const currencyCode = getSetting("currency_code", "SDG") as string;
