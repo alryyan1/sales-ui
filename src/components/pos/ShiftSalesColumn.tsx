@@ -1,5 +1,5 @@
 // src/components/pos/ShiftSalesColumn.tsx
-import { Landmark, Loader2, RotateCcw, Tag, Users, X } from "lucide-react";
+import { Check, Landmark, Loader2, RotateCcw, Tag, Users, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { cn } from "@/lib/utils";
@@ -66,6 +66,11 @@ export function ShiftSalesColumn({
           const itemsCount = sale.items?.length ?? 0;
           const hasClient = (sale.client_id ?? 0) > 0;
           const isUnpaid = (sale.payments?.length ?? 0) === 0;
+          const due =
+            sale.due_amount != null
+              ? Number(sale.due_amount)
+              : Math.max(0, Number(sale.total_amount ?? 0) - Number(sale.paid_amount ?? 0));
+          const isFullyPaid = itemsCount > 0 && due <= 0;
           const isReturned = sale.is_returned === true;
           const isQuote = sale.is_quote === true;
           const isExportedToFinance = !!sale.finance_exported_at;
@@ -103,6 +108,11 @@ export function ShiftSalesColumn({
                   <Landmark className="absolute  top-1 size-3 text-emerald-600 dark:text-emerald-400">
                     <title>{t("exportedToFinanceTooltip")}</title>
                   </Landmark>
+                )}
+                {isFullyPaid && (
+                  <Check className="absolute bottom-1 left-1 size-3 text-emerald-600 dark:text-emerald-400">
+                    <title>{t("fullyPaidTooltip")}</title>
+                  </Check>
                 )}
                 <span className="tabular-nums">{sale.number}</span>
                 {itemsCount > 0 && (

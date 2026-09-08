@@ -4,5 +4,6 @@
   "exportedToFinanceTooltip": "تم تصديرها إلى النظام المالي",
   "deleteSaleAriaLabel": "حذف الفاتورة",
   "allCashiersLabel": "كل الكاشيرين",
-  "allCashiersTooltip": "تعرض هذه القائمة فواتير كل الكاشيرين في هذه الوردية، ويمكنك سدادها فقط"
+  "allCashiersTooltip": "تعرض هذه القائمة فواتير كل الكاشيرين في هذه الوردية، ويمكنك سدادها فقط",
+  "fullyPaidTooltip": "الفاتورة مسددة بالكامل"
 }

@@ -47,6 +47,7 @@ const UserMenu: React.FC<UserMenuProps> = ({ user }) => {
   const { getSetting } = useSettings();
 
   const displayName = user.name || user.username || tCommon("userAccount");
+  const roleLabel = user.roles && user.roles.length > 0 ? user.roles.join("، ") : null;
 
   const hasNavAccess = (route: string): boolean => {
     if (user.username === "superadmin" || user.allowed_navs === null) {
@@ -83,10 +84,15 @@ const UserMenu: React.FC<UserMenuProps> = ({ user }) => {
         <button
           type="button"
           aria-label={tCommon("userAccount")}
-          className="flex h-9 max-w-[220px] items-center gap-1.5 rounded-full px-3 text-sm font-medium transition-colors hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="flex h-9 max-w-[280px] items-center gap-1.5 rounded-full px-3 text-sm font-medium transition-colors hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <UserCircle className="size-4 shrink-0 text-muted-foreground" />
-          <span className="truncate">{displayName}</span>
+          <span className="min-w-0 flex-1 truncate">{displayName}</span>
+          {roleLabel && (
+            <span className="hidden shrink-0 truncate rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-normal text-muted-foreground sm:inline-block">
+              {roleLabel}
+            </span>
+          )}
           <ChevronDown className="size-4 shrink-0 text-muted-foreground" />
         </button>
       </DropdownMenuTrigger>

@@ -45,6 +45,11 @@ interface CartPanelProps {
   /** Payments already recorded on the sale being edited. Null/omitted when creating a new sale. */
   payments?: Payment[] | null;
   canCancelPayment?: boolean;
+  /** True when the current user owns the sale — they may cancel any payment on it. When false
+   * (a foreign sale being paid via "سداد فواتير كل المستخدمين"), only payments this user
+   * personally recorded (matched via `currentUserId`) may be cancelled. */
+  isSaleOwner?: boolean;
+  currentUserId?: number | null;
   deletingPaymentId?: number | null;
   onDeletePayment?: (paymentId: number) => void;
   /** When true, item quantity/removal and discount editing are locked — only payment stays active. */
@@ -268,6 +273,8 @@ export function CartPanel({
   dueAmount = null,
   payments = null,
   canCancelPayment = false,
+  isSaleOwner = true,
+  currentUserId = null,
   deletingPaymentId = null,
   onDeletePayment,
   readOnly = false,
@@ -408,7 +415,11 @@ export function CartPanel({
                     {p.id != null && onDeletePayment && (
                       <button
                         type="button"
-                        disabled={!canCancelPayment || deletingPaymentId === p.id}
+                        disabled={
+                          !canCancelPayment ||
+                          !(isSaleOwner || (currentUserId != null && p.user_id === currentUserId)) ||
+                          deletingPaymentId === p.id
+                        }
                         onClick={() => onDeletePayment(p.id!)}
                         className="text-muted-foreground transition-colors hover:text-destructive disabled:pointer-events-none disabled:opacity-40"
                         aria-label={tCartPanel("deletePayment")}

@@ -189,16 +189,19 @@ export const SaleSummaryPanel: React.FC<SaleSummaryPanelProps> = ({
   const { t: tSummary } = useTranslation("saleSummaryPanel");
   const { t: tCommon } = useTranslation("common");
   const { user } = useAuth();
-  // Only the cashier who created the sale may delete its payments, even if
+  // Only the cashier who created the sale may edit/delete-invoice it, even if
   // they otherwise hold the "cancel payment" permission.
   const isSaleOwner =
     !!user?.id && !!selectedSale?.user_id && selectedSale.user_id === user.id;
   // Adding payment (not cancelling one) is the one action a permitted cashier may do
   // on another cashier's sale.
   const canSettleThisSale = isSaleOwner || canPayAllShiftSales;
-  const canDeleteThisSalePayment = canCancelPayment && isSaleOwner;
   const canPayThisSale = canPayment && canSettleThisSale;
   const notSaleOwnerPaymentTooltip = !canSettleThisSale ? tSummary("onlySaleCreatorCanPay") : "";
+  // The sale owner may cancel any payment on their sale; someone who recorded a payment on a
+  // foreign sale (via "سداد فواتير كل المستخدمين") may only cancel that payment of theirs.
+  const canCancelThisPayment = (p: Payment) =>
+    canCancelPayment && (isSaleOwner || (!!user?.id && p.user_id === user.id));
   const { getSetting } = useSettings();
   const activePaymentMethods = parseActivePaymentMethods(getSetting("pos_active_payment_methods"));
   const currencyCode = getSetting("currency_code", "SDG") as string;
@@ -705,9 +708,9 @@ export const SaleSummaryPanel: React.FC<SaleSummaryPanelProps> = ({
                         {formatNumber(Number(p.amount), currencyDecimals)}
                       </Typography>
                       {p.id != null && (
-                        <Tooltip title={!isSaleOwner ? tSummary("onlySaleCreatorCanDeletePayment") : ""}>
+                        <Tooltip title={!canCancelThisPayment(p) ? tSummary("onlySaleCreatorCanDeletePayment") : ""}>
                           <span>
-                            <IconButton size="small" color="error" onClick={() => handleDeletePayment(p.id!)} disabled={!canDeleteThisSalePayment || deletingPaymentId === p.id} sx={{ p: 0.2 }}>
+                            <IconButton size="small" color="error" onClick={() => handleDeletePayment(p.id!)} disabled={!canCancelThisPayment(p) || deletingPaymentId === p.id} sx={{ p: 0.2 }}>
                               {deletingPaymentId === p.id
                                 ? <CircularProgress size={12} color="inherit" />
                                 : <DeleteOutlineIcon sx={{ fontSize: 14 }} />}

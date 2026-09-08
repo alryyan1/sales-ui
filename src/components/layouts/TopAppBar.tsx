@@ -57,6 +57,7 @@ const TopAppBar: React.FC<TopAppBarProps> = ({ onDrawerToggle, isSidebarCollapse
   const { getSetting, updateSettings } = useSettings();
   const { hasPermission } = useAuthorization();
   const canEditDollarRate = hasPermission("تعديل سعر الدولار");
+  const canPayAllShiftSales = hasPermission("سداد فواتير كل المستخدمين");
   const [shortcutsDialogOpen, setShortcutsDialogOpen] = React.useState(false);
 
   const isPosPage = location.pathname === "/sales/pos-blank";
@@ -77,6 +78,15 @@ const TopAppBar: React.FC<TopAppBarProps> = ({ onDrawerToggle, isSidebarCollapse
   // Sale-by-id search (POS page only)
   const [saleSearchInput, setSaleSearchInput] = React.useState("");
   const [saleSearchLoading, setSaleSearchLoading] = React.useState(false);
+  const saleSearchInputRef = React.useRef<HTMLInputElement>(null);
+
+  // A cashier who can settle other cashiers' invoices will mostly be looking up a specific
+  // invoice by number, so send focus straight to that field as soon as they land on the POS page.
+  React.useEffect(() => {
+    if (isPosPage && canPayAllShiftSales) {
+      saleSearchInputRef.current?.focus();
+    }
+  }, [isPosPage, canPayAllShiftSales]);
 
   const handleSearchSaleById = async () => {
     const id = Number(saleSearchInput.trim());
@@ -285,6 +295,7 @@ const TopAppBar: React.FC<TopAppBarProps> = ({ onDrawerToggle, isSidebarCollapse
             <div className="relative w-36">
               <Search className="pointer-events-none absolute start-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
               <Input
+                ref={saleSearchInputRef}
                 value={saleSearchInput}
                 onChange={(e) => setSaleSearchInput(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleSearchSaleById()}

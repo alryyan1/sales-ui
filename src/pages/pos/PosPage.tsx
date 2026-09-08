@@ -899,6 +899,10 @@ const PosPage: React.FC = () => {
     if (isCreatingSale || savingSale) return;
     if (isEditingSale) {
       if (!editingSaleId) return;
+      if (isForeignSale && !canPayAllShiftSales) {
+        toast.error(t("onlySaleCreatorCanPay"));
+        return;
+      }
       // A foreign sale (another cashier's) may only be paid, never edited — skip
       // saveEditingSale entirely so pending cart/discount changes are never persisted.
       if (!isForeignSale) {
@@ -916,12 +920,27 @@ const PosPage: React.FC = () => {
     }
     setCreateSaleError(null);
     setPaymentOpen(true);
-  }, [isCreatingSale, savingSale, isEditingSale, editingSaleId, isForeignSale, saveEditingSale, activeTicket, hasWarehouse, t]);
+  }, [
+    isCreatingSale,
+    savingSale,
+    isEditingSale,
+    editingSaleId,
+    isForeignSale,
+    canPayAllShiftSales,
+    saveEditingSale,
+    activeTicket,
+    hasWarehouse,
+    t,
+  ]);
 
   const handleQuickCashPay = useCallback(async () => {
     if (isCreatingSale || savingSale) return;
     if (isEditingSale) {
       if (!editingSaleId) return;
+      if (isForeignSale && !canPayAllShiftSales) {
+        toast.error(t("onlySaleCreatorCanPay"));
+        return;
+      }
       // A foreign sale (another cashier's) may only be paid, never edited — skip
       // saveEditingSale and use the sale's own due_amount instead of a freshly-saved one.
       let due: number;
@@ -946,12 +965,14 @@ const PosPage: React.FC = () => {
     isEditingSale,
     editingSaleId,
     isForeignSale,
+    canPayAllShiftSales,
     editingSale,
     saveEditingSale,
     handleAddPaymentToEditingSale,
     activeTicket,
     handleCompleteSale,
     defaultPaymentMethod,
+    t,
   ]);
 
   // ── Keyboard shortcuts ──
@@ -1265,13 +1286,15 @@ const PosPage: React.FC = () => {
             canDiscount={canDiscount}
             onApplyDiscount={handleApplyDiscount}
             onRemoveDiscount={handleRemoveDiscount}
-            canPayment={canPayment && (isEditingSale || hasWarehouse)}
+            canPayment={canPayment && (isEditingSale || hasWarehouse) && (!isForeignSale || canPayAllShiftSales)}
             onOpenPayment={handleOpenPayment}
             onQuickCashPay={handleQuickCashPay}
             isCreatingSale={isCreatingSale || savingSale}
             dueAmount={editingDueAmount}
             payments={isEditingSale ? editingSale?.payments ?? [] : null}
-            canCancelPayment={canCancelPayment && !isForeignSale}
+            canCancelPayment={canCancelPayment}
+            isSaleOwner={!isForeignSale}
+            currentUserId={user?.id}
             readOnly={isForeignSale}
             deletingPaymentId={deletingPaymentId}
             onDeletePayment={handleDeleteEditingPayment}

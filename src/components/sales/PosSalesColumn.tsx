@@ -4,6 +4,7 @@ import PersonIcon from "@mui/icons-material/Person";
 import ReplayIcon from "@mui/icons-material/Replay";
 import RequestQuoteIcon from "@mui/icons-material/RequestQuote";
 import CloseIcon from "@mui/icons-material/Close";
+import CheckIcon from "@mui/icons-material/Check";
 import type { Sale } from "@/services/saleService";
 
 export interface PosSalesColumnProps {
@@ -48,6 +49,11 @@ export const PosSalesColumn: React.FC<PosSalesColumnProps> = ({
             const itemsCount = sale.items?.length ?? 0;
             const hasClient = sale.client_id != null && sale.client_id > 0;
             const hasNoPayments = (sale.payments?.length ?? 0) === 0;
+            const due =
+              sale.due_amount != null
+                ? Number(sale.due_amount)
+                : Math.max(0, Number(sale.total_amount ?? 0) - Number(sale.paid_amount ?? 0));
+            const isFullyPaid = itemsCount > 0 && due <= 0;
             const hasReturn = sale.is_returned === true;
             const isQuote = sale.is_quote === true;
             const badgeColor = hasNoPayments ? "error" : isActive ? "secondary" : "primary";
@@ -134,6 +140,20 @@ export const PosSalesColumn: React.FC<PosSalesColumnProps> = ({
                         }}
                       >
                         <RequestQuoteIcon sx={{ fontSize: 13 }} />
+                      </Box>
+                    )}
+                    {isFullyPaid && (
+                      <Box
+                        title="الفاتورة مسددة بالكامل"
+                        sx={{
+                          position: "absolute",
+                          bottom: 3,
+                          left: 4,
+                          color: isActive ? "primary.contrastText" : "success.main",
+                          display: "flex",
+                        }}
+                      >
+                        <CheckIcon sx={{ fontSize: 13 }} />
                       </Box>
                     )}
                     <Box component="span" sx={{ display: "flex", alignItems: "center", justifyContent: "center" }}>

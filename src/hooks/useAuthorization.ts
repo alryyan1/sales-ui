@@ -59,6 +59,12 @@ const PERMISSION_NAV_ROUTES: Record<string, string[]> = {
 // toggle — hasPermission() always resolves them to true here.
 const ALWAYS_GRANTED_PERMISSIONS = new Set(["view-purchases"]);
 
+// Permissions the admin role does NOT get automatically — even an admin must have these
+// explicitly enabled via the Roles UI, same as any other role (mirrors the backend's
+// $adminOptInPermissions exemption in SyncCurrentPermissionsSeeder.php). Kept deliberately
+// small: this is for sensitive, opt-in-only capabilities, not a general admin restriction.
+const ADMIN_MUST_OPT_IN_PERMISSIONS = new Set(["سداد فواتير كل المستخدمين"]);
+
 /**
  * Custom hook providing utility functions for checking user roles and permissions.
  */
@@ -89,15 +95,21 @@ export const useAuthorization = () => {
   ): boolean => {
     if (!user) return false;
 
-    // Admin safeguard: Admins usually have all permissions
-    // We check for both English 'admin' and Arabic 'ادمن' role names
-    if (hasRole("admin") || hasRole("ادمن")) return true;
-
     const permissionsToCheck = Array.isArray(permissionOrPermissions)
       ? permissionOrPermissions
       : [permissionOrPermissions];
 
     if (permissionsToCheck.some((p) => ALWAYS_GRANTED_PERMISSIONS.has(p))) return true;
+
+    // Admin safeguard: Admins usually have all permissions (checking both the English
+    // 'admin' and Arabic 'ادمن' role names) — except the handful that must be turned on
+    // manually even for them (ADMIN_MUST_OPT_IN_PERMISSIONS). If every permission being
+    // checked here falls in that opt-in set, fall through to the real grant check below
+    // instead of short-circuiting to true.
+    const isAdmin = hasRole("admin") || hasRole("ادمن");
+    if (isAdmin && !permissionsToCheck.every((p) => ADMIN_MUST_OPT_IN_PERMISSIONS.has(p))) {
+      return true;
+    }
 
     return permissions.some((p) => permissionsToCheck.includes(p));
   };
