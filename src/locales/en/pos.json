@@ -331,6 +331,8 @@
   "openedByLabel": "Opened by: {{name}}",
   "loadingEllipsis": "Loading...",
   "salesReturnButton": "Sales Return",
+  "addExpenseButton": "Add Expense",
+  "expenseAddedToast": "Expense added successfully",
   "searchByNumberPlaceholder": "Search by number",
   "searchProductOrBarcodePlaceholder": "Search for a product or barcode...",
   "hiddenExpiredAndOutOfStockHelper": "Expired and out-of-stock products are hidden",

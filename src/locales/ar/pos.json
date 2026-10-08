@@ -331,6 +331,8 @@
   "openedByLabel": "فتح بواسطة: {{name}}",
   "loadingEllipsis": "جاري التحميل...",
   "salesReturnButton": "إرجاع مبيعات",
+  "addExpenseButton": "إضافة مصروف",
+  "expenseAddedToast": "تمت إضافة المصروف بنجاح",
   "searchByNumberPlaceholder": "بحث برقم",
   "searchProductOrBarcodePlaceholder": "ابحث عن منتج أو الباركود...",
   "hiddenExpiredAndOutOfStockHelper": "المنتجات المنتهية أو التي نفد مخزونها مخفية",

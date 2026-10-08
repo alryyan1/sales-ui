@@ -46,6 +46,8 @@ import { useAuth } from "@/context/AuthContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { useAuthorization } from "@/hooks/useAuthorization";
 import ExpiryProductsDialog, { PurchaseItem } from "@/components/pos/ExpiryProductsDialog";
+import ExpenseFormModal from "@/components/admin/expenses/ExpenseFormModal";
+import type { Expense } from "@/services/expenseService";
 import { uploadFileToFirebase } from "@/services/firebaseStorage";
 import { saveShiftToFirestore, saveSaleToFirestore, SaleData } from "@/services/firebaseStore";
 import {
@@ -199,6 +201,7 @@ const PosBlankPage: React.FC = () => {
   const [shiftPdfUrl, setShiftPdfUrl] = useState<string | null>(null);
   const [shiftPdfLoading, setShiftPdfLoading] = useState(false);
   const [salesReturnDialogOpen, setSalesReturnDialogOpen] = useState(false);
+  const [expenseDialogOpen, setExpenseDialogOpen] = useState(false);
   const [discountType, setDiscountType] = useState<"percentage" | "fixed">(
     "fixed",
   );
@@ -1881,6 +1884,17 @@ const PosBlankPage: React.FC = () => {
             {t("salesReturnButton")}
           </Button>
 
+          <Button
+            variant="outlined"
+            color="warning"
+            size="small"
+            onClick={() => setExpenseDialogOpen(true)}
+            disabled={!shift?.id}
+            sx={{ textTransform: "none", fontWeight: 600 }}
+          >
+            {t("addExpenseButton")}
+          </Button>
+
           {/* Product search – in header */}
           <PosHeaderProductSearch
             inputValue={productInputValue}
@@ -2164,6 +2178,19 @@ const PosBlankPage: React.FC = () => {
         open={salesReturnDialogOpen}
         onClose={() => setSalesReturnDialogOpen(false)}
         shiftId={shift?.id ?? null}
+      />
+
+      {/* Add expense dialog */}
+      <ExpenseFormModal
+        isOpen={expenseDialogOpen}
+        onClose={() => setExpenseDialogOpen(false)}
+        expenseToEdit={null}
+        shiftId={shift?.id ?? null}
+        onSaveSuccess={(_expense: Expense) => {
+          setExpenseDialogOpen(false);
+          toast.success(t("expenseAddedToast"));
+          fetchCurrentShift();
+        }}
       />
 
       {/* Thermal invoice PDF dialog */}

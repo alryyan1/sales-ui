@@ -27,6 +27,9 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 
 import expenseCategoryService, { ExpenseCategory } from "@/services/ExpenseCategoryService";
 import expenseService, { Expense, ExpenseFormData } from "@/services/expenseService";
+import { useSettings } from "@/context/SettingsContext";
+import { parseActivePaymentMethods, resolveDefaultActiveMethod } from "@/lib/paymentMethods";
+import { PAYMENT_METHOD_LABELS } from "@/lib/saleStatus";
 
 interface ExpenseFormModalProps {
   isOpen: boolean;
@@ -44,15 +47,6 @@ type ExpenseFormFields = {
   description: string;
 };
 
-const PAYMENT_METHODS = [
-  { value: "cash", label: "نقدي" },
-  { value: "bankak", label: "بنكك" },
-  { value: "fawry", label: "فوري" },
-  { value: "ocash", label: "أوكاش" },
-  { value: "bank_transfer", label: "تحويل بنكي" },
-  { value: "card", label: "بطاقة" },
-];
-
 const getToday = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(
@@ -69,6 +63,15 @@ const ExpenseFormModal: React.FC<ExpenseFormModalProps> = ({
 }) => {
   const isEditMode = Boolean(expenseToEdit);
   const [serverError, setServerError] = useState<string | null>(null);
+
+  const { getSetting } = useSettings();
+  const activePaymentMethods = parseActivePaymentMethods(
+    getSetting("pos_active_payment_methods"),
+  );
+  const paymentMethodOptions = activePaymentMethods.map((value) => ({
+    value,
+    label: PAYMENT_METHOD_LABELS[value] ?? value,
+  }));
 
   const {
     handleSubmit,
@@ -111,19 +114,21 @@ const ExpenseFormModal: React.FC<ExpenseFormModalProps> = ({
   useEffect(() => {
     if (!isOpen) return;
     setServerError(null);
+    const defaultMethod = resolveDefaultActiveMethod(activePaymentMethods, "cash");
     if (isEditMode && expenseToEdit) {
       reset({
         title: expenseToEdit.title ?? "",
         amount: String(expenseToEdit.amount ?? ""),
-        payment_method: expenseToEdit.payment_method ?? "cash",
+        payment_method: expenseToEdit.payment_method ?? defaultMethod,
         expense_category_id: expenseToEdit.expense_category_id
           ? String(expenseToEdit.expense_category_id)
           : "",
         description: expenseToEdit.description ?? "",
       });
     } else {
-      reset({ title: "", amount: "", payment_method: "cash", expense_category_id: "", description: "" });
+      reset({ title: "", amount: "", payment_method: defaultMethod, expense_category_id: "", description: "" });
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, isEditMode, expenseToEdit, reset]);
 
   const onSubmit = async (data: ExpenseFormFields) => {
@@ -305,7 +310,7 @@ const ExpenseFormModal: React.FC<ExpenseFormModalProps> = ({
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      {PAYMENT_METHODS.map((pm) => (
+                      {paymentMethodOptions.map((pm) => (
                         <SelectItem key={pm.value} value={pm.value}>
                           {pm.label}
                         </SelectItem>
