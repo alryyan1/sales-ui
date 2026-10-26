@@ -1731,6 +1731,12 @@ const PosBlankPage: React.FC = () => {
     }
   }, [selectedSale?.id]);
 
+  // Patient / co-pay changes return the refreshed sale — sync it like a discount change.
+  const handleSaleUpdated = useCallback((updated: Sale) => {
+    setSelectedSale(updated);
+    setSales((prev) => prev.map((s) => (s.id === updated.id ? updated : s)));
+  }, []);
+
   return (
     <Box
       dir={direction}
@@ -2161,6 +2167,7 @@ const PosBlankPage: React.FC = () => {
             handleToggleQuote={handleToggleQuote}
             handleExportToFinance={handleExportToFinance}
             isExportingToFinance={isExportingToFinance}
+            onSaleUpdated={handleSaleUpdated}
           />
         </Box>
       </Box>

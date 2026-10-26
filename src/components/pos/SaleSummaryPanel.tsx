@@ -43,6 +43,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useSettings } from "@/context/SettingsContext";
 import { CURRENCY_DECIMALS } from "@/constants";
 import { parseActivePaymentMethods } from "@/lib/paymentMethods";
+import { SalePatientSection } from "./SalePatientSection";
 import dayjs from "dayjs";
 
 export interface ClientOptionType extends Partial<Client> {
@@ -98,6 +99,8 @@ interface SaleSummaryPanelProps {
   handleToggleQuote: () => void;
   handleExportToFinance: () => void;
   isExportingToFinance: boolean;
+  /** Called with the refreshed sale after patient / co-pay changes. */
+  onSaleUpdated: (sale: Sale) => void;
 }
 
 const METHOD_LABEL_KEYS: Record<string, string> = {
@@ -184,6 +187,7 @@ export const SaleSummaryPanel: React.FC<SaleSummaryPanelProps> = ({
   canPayAllShiftSales = false,
   canCancelPayment = true,
   canDiscount = true,
+  onSaleUpdated,
 }) => {
   const { t } = useTranslation("pos");
   const { t: tSummary } = useTranslation("saleSummaryPanel");
@@ -207,6 +211,7 @@ export const SaleSummaryPanel: React.FC<SaleSummaryPanelProps> = ({
   const currencyCode = getSetting("currency_code", "SDG") as string;
   const currencyDecimals = CURRENCY_DECIMALS[currencyCode] ?? 0;
   const usdConversionEnabled = Boolean(getSetting("usd_conversion_enabled", true));
+  const isPharmacy = getSetting("business_type", "equipment") === "pharmacy";
   const showA4CurrencyOptions = currencyCode === "SDG" && usdConversionEnabled;
   const [dateEditing, setDateEditing] = useState(false);
   const [tempDate, setTempDate] = useState("");
@@ -260,6 +265,8 @@ export const SaleSummaryPanel: React.FC<SaleSummaryPanelProps> = ({
       : (selectedSale.items ?? []).reduce((sum, i) => sum + Number(i.total_price ?? 0), 0);
   const discountAmt = Number(selectedSale.discount_amount ?? 0);
   const total = Number(selectedSale.total_amount ?? 0);
+  const copayPercent = selectedSale.patient ? selectedSale.copay_percentage ?? null : null;
+  const totalBeforeCopay = Number(selectedSale.total_before_copay ?? subtotal - discountAmt);
   const paid = Number(selectedSale.paid_amount ?? 0);
   const due =
     selectedSale.due_amount != null
@@ -273,6 +280,10 @@ export const SaleSummaryPanel: React.FC<SaleSummaryPanelProps> = ({
         sx={{
           height: "100%",
           overflow: "auto",
+          // Extra content (e.g. an insured patient) can make the panel scroll; hide the
+          // scrollbar so it doesn't eat into the 300px and squeeze the invoice.
+          scrollbarWidth: "none",
+          "&::-webkit-scrollbar": { display: "none" },
           borderRadius: 2,
           display: "flex",
           flexDirection: "column",
@@ -620,11 +631,24 @@ export const SaleSummaryPanel: React.FC<SaleSummaryPanelProps> = ({
             noOptionsText={clientInputValue.trim() ? tSummary("noResults") : tSummary("typeToSearchGeneric")}
           />
 
+          {/* ── Insured patient & co-pay ── */}
+          {/* Registering a patient is pharmacy-only; a sale that already has one still shows it. */}
+          {(isPharmacy || selectedSale.patient) && (
+            <SalePatientSection sale={selectedSale} canEdit={isSaleOwner} onSaleUpdated={onSaleUpdated} />
+          )}
+
           {/* ── Financials ── */}
           <Box sx={{ borderRadius: 1, border: "1px solid", borderColor: "grey.200", overflow: "hidden" }}>
             <FinRow label={t("subtotal")} value={formatNumber(subtotal, currencyDecimals)} bg="#f8fafc" />
             {discountAmt > 0 && (
               <FinRow label={t("discount")} value={`− ${formatNumber(discountAmt, currencyDecimals)}`} color="error.main" bg="#fff5f5" bold />
+            )}
+            {copayPercent != null && (
+              <>
+                <Divider />
+                <FinRow label={tSummary("originalTotalLabel")} value={formatNumber(totalBeforeCopay, currencyDecimals)} bg="#f8fafc" />
+                <FinRow label={tSummary("insuranceCoveredLabel")} value={`− ${formatNumber(totalBeforeCopay - total, currencyDecimals)}`} color="info.dark" bg="#f0f9ff" />
+              </>
             )}
             <Divider />
             <FinRow label={tSummary("totalLabel")} value={formatNumber(total, currencyDecimals)} bold color="success.dark" />

@@ -12,7 +12,8 @@
     "sales": "Sales Behavior",
     "pos": "Point of Sale",
     "purchases": "Purchases",
-    "pdf": "Invoice Branding"
+    "pdf": "Invoice Branding",
+    "insurance": "Insurance Companies"
   },
 
   "companyInfo": {
@@ -169,5 +170,29 @@
     "showSignatureLabel": "Show signature on sale invoice (A4)",
     "toggleSaveSuccess": "Saved",
     "toggleSaveError": "Save failed"
+  },
+
+  "insurance": {
+    "title": "Insurance Companies",
+    "description": "Add and manage the insurance companies you work with.",
+    "add": "Add Insurance Company",
+    "edit": "Edit Insurance Company",
+    "delete": "Delete",
+    "name": "Company Name",
+    "phone": "Phone",
+    "email": "Email",
+    "optional": "optional",
+    "save": "Save",
+    "cancel": "Cancel",
+    "empty": "No insurance companies yet",
+    "nameRequired": "Company name is required",
+    "loadError": "Failed to load insurance companies",
+    "saveSuccess": "Insurance company saved",
+    "saveError": "Failed to save insurance company",
+    "deleteSuccess": "Insurance company deleted",
+    "deleteError": "Failed to delete insurance company",
+    "deleteHasPatients": "Cannot delete this insurance company because it has patients",
+    "deleteConfirmTitle": "Delete insurance company",
+    "deleteConfirmMessage": "Are you sure you want to delete \"{{name}}\"?"
   }
 }

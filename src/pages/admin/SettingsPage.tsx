@@ -14,6 +14,7 @@ import { PosSettings } from "@/components/settings/PosSettings";
 import { PurchaseSettings } from "@/components/settings/PurchaseSettings";
 import { PdfReportBrandingSettings } from "@/components/settings/PdfReportBrandingSettings";
 import { SalesBehaviorSettings } from "@/components/settings/SalesBehaviorSettings";
+import { InsuranceCompaniesSettings } from "@/components/settings/InsuranceCompaniesSettings";
 
 // shadcn/ui Components
 import { Button } from "@/components/ui/button";
@@ -26,6 +27,7 @@ import {
   Receipt,
   Save,
   ShieldCheck,
+  ShieldPlus,
   ShoppingCart,
   Tag,
 } from "lucide-react";
@@ -40,6 +42,7 @@ const TABS = [
   { value: "pos", labelKey: "tabs.pos", icon: ShoppingCart },
   { value: "purchases", labelKey: "tabs.purchases", icon: Receipt },
   { value: "pdf", labelKey: "tabs.pdf", icon: FileImage },
+  { value: "insurance", labelKey: "tabs.insurance", icon: ShieldPlus },
 ] as const;
 
 // --- Component ---
@@ -246,6 +249,9 @@ const SettingsPage: React.FC = () => {
               </TabsContent>
               <TabsContent value="pdf" className="mt-0">
                 <PdfReportBrandingSettings />
+              </TabsContent>
+              <TabsContent value="insurance" className="mt-0">
+                <InsuranceCompaniesSettings />
               </TabsContent>
 
               {/* Persistent save bar — applies to all form tabs except PDF branding,

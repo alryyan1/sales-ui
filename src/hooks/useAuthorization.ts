@@ -19,6 +19,7 @@ const REPORT_NAV_ROUTES = [
   "/reports/shortages",
   "/reports/moved-expired-products",
   "/reports/monthly-shifts",
+  "/reports/insurance-claims",
   "/reports/templates",
 ];
 

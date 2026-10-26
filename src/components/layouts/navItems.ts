@@ -199,6 +199,13 @@ export const reportNavItems: NavItem[] = [
     ],
   },
   {
+    // Pharmacy-only (hidden in UserMenu for other business types).
+    to: "/reports/insurance-claims",
+    label: "insuranceClaimsReport",
+    permission: null,
+    category: "التقارير",
+  },
+  {
     to: "/reports/monthly-shifts",
     label: "monthlyShiftsReport",
     permission: null,

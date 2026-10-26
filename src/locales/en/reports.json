@@ -357,5 +357,29 @@
     "footerTextHelper": "This text will appear at the bottom of the PDF file.",
     "dateVariableHintPrefix": "You can use",
     "dateVariableHintSuffix": "in the content to replace the selected date when printing.",
-    "saveButton": "Save"
+    "saveButton": "Save",
+    "insuranceClaims": {
+        "title": "Insurance Claims",
+        "startDate": "From",
+        "endDate": "To",
+        "company": "Insurance Company",
+        "allCompanies": "All companies",
+        "apply": "Show",
+        "invoicesCount": "Invoices",
+        "originalTotal": "Original total",
+        "patientShare": "Amount after co-pay",
+        "claimAmount": "Claim amount",
+        "companiesSummary": "Companies summary",
+        "detailsFor": "{{company}} invoices",
+        "invoiceNo": "Invoice #",
+        "date": "Date",
+        "patient": "Patient",
+        "cardNumber": "Card No.",
+        "copay": "Co-pay",
+        "total": "Total",
+        "empty": "No insured invoices in this period",
+        "clickCompanyHint": "Click a company to view its invoice details",
+        "close": "Close",
+        "exportExcel": "Export Excel"
+    }
 }

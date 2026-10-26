@@ -50,6 +50,7 @@ import LowStockProductsPage from "./pages/reports/LowStockProductsPage";
 import ShortagesPage from "./pages/reports/ShortagesPage";
 import MovedExpiredProductsPage from "./pages/reports/MovedExpiredProductsPage";
 import ReportTemplatesPage from "./pages/reports/ReportTemplatesPage";
+import InsuranceClaimsReportPage from "./pages/reports/InsuranceClaimsReportPage";
 // Admin
 import ProfilePage from "./pages/ProfilePage";
 import UsersListPage from "./components/admin/users/UsersListPage";
@@ -283,6 +284,14 @@ const router = createHashRouter([
                 element: (
                   <PermissionGuard requiredPermission="view-reports-sales">
                     <SaleReturnsReportPage />
+                  </PermissionGuard>
+                ),
+              },
+              {
+                path: "insurance-claims",
+                element: (
+                  <PermissionGuard requiredPermission="view-reports">
+                    <InsuranceClaimsReportPage />
                   </PermissionGuard>
                 ),
               },

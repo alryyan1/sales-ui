@@ -29,6 +29,36 @@ export interface ExpiringProduct {
   earliest_expiry_date: string;
 }
 
+export interface InsuranceClaimAmounts {
+  total_before_copay: number; // invoice total (subtotal - discount) before co-pay
+  patient_share: number; // what the patient pays
+  claim_amount: number; // what the insurance company owes
+}
+
+export interface InsuranceClaimSale extends InsuranceClaimAmounts {
+  id: number;
+  number: number | null;
+  sale_date: string;
+  patient_id: number;
+  patient_name: string;
+  insurance_card_number: string;
+  insurance_company_id: number;
+  insurance_company_name: string;
+  copay_percentage: number | null;
+}
+
+export interface InsuranceClaimCompany extends InsuranceClaimAmounts {
+  insurance_company_id: number;
+  insurance_company_name: string;
+  invoices_count: number;
+}
+
+export interface InsuranceClaimsReport {
+  companies: InsuranceClaimCompany[];
+  sales: InsuranceClaimSale[];
+  totals: InsuranceClaimAmounts & { invoices_count: number };
+}
+
 const reportService = {
   getBestSellingProducts: async (
     days: number = 30,
@@ -125,6 +155,36 @@ const reportService = {
       console.error("Error exporting moved expired products PDF:", error);
       throw error;
     }
+  },
+
+  /** Insurance claims (المطالبة): amounts each insurance company owes on insured sales. */
+  getInsuranceClaims: async (params: {
+    start_date?: string;
+    end_date?: string;
+    insurance_company_id?: number;
+  }): Promise<InsuranceClaimsReport> => {
+    const response = await apiClient.get<InsuranceClaimsReport>("/reports/insurance-claims", { params });
+    return response.data;
+  },
+
+  /** Download the insurance claims report as .xlsx (fetched with auth, saved via a blob link). */
+  downloadInsuranceClaimsExcel: async (params: {
+    start_date?: string;
+    end_date?: string;
+    insurance_company_id?: number;
+  }): Promise<void> => {
+    const response = await apiClient.get<Blob>("/reports/insurance-claims-excel", {
+      params,
+      responseType: "blob",
+    });
+    const url = window.URL.createObjectURL(response.data);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `insurance_claims_${params.start_date ?? ""}_${params.end_date ?? ""}.xlsx`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.URL.revokeObjectURL(url);
   },
 };
 

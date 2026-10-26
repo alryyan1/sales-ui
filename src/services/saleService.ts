@@ -65,6 +65,14 @@ export interface SaleItem {
   purchase_item?: { expiry_date?: string | null } | null;
 }
 
+export interface SalePatient {
+  id: number;
+  name: string;
+  insurance_card_number: string;
+  insurance_company_id: number;
+  insurance_company_name?: string | null;
+}
+
 export interface Sale {
   id: number;
   number?: number; // Order number for the day (1, 2, 3, etc.)
@@ -92,6 +100,12 @@ export interface Sale {
   due_amount?: string | number; // Calculated (total_amount - paid_amount)
   discount_amount?: string | number; // Discount stored as amount
   discount_type?: "percentage" | "fixed"; // UI-only; backend stores amount
+  // Insurance: when copay_percentage is set, total_amount is the patient's share
+  // of total_before_copay (subtotal - discount).
+  patient_id?: number | null;
+  patient?: SalePatient | null;
+  copay_percentage?: number | null;
+  total_before_copay?: string | number;
   is_returned?: boolean; // Whether this sale has been returned
   total_returned_amount?: string | number; // Total value refunded against this sale (sum of return items)
   is_quote?: boolean; // Whether this is a quote (no inventory deduction)
@@ -263,6 +277,32 @@ const saleService = {
       }
       throw error;
     }
+  },
+
+  /**
+   * Register an insured patient (reused if the same card exists at the same
+   * insurance company) and link them to the sale.
+   */
+  attachPatient: async (
+    saleId: number,
+    data: { name: string; insurance_card_number: string; insurance_company_id: number },
+  ): Promise<Sale> => {
+    const response = await apiClient.post<{ sale: Sale }>(`/sales/${saleId}/patient`, data);
+    return response.data.sale;
+  },
+
+  /** Unlink the patient from the sale (also clears the co-pay). */
+  detachPatient: async (saleId: number): Promise<Sale> => {
+    const response = await apiClient.delete<{ sale: Sale }>(`/sales/${saleId}/patient`);
+    return response.data.sale;
+  },
+
+  /** Set the insurance co-pay percentage, or clear it with null. */
+  updateSaleCopay: async (saleId: number, copayPercentage: number | null): Promise<Sale> => {
+    const response = await apiClient.put<{ sale: Sale }>(`/sales/${saleId}/copay`, {
+      copay_percentage: copayPercentage,
+    });
+    return response.data.sale;
   },
 
   /**

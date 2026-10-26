@@ -39,6 +39,9 @@ const EXPIRY_ONLY_ROUTES = [
   "/reports/low-stock-products",
 ];
 
+// Report routes that only make sense for pharmacies (insurance claims).
+const PHARMACY_ONLY_ROUTES = ["/reports/insurance-claims"];
+
 const UserMenu: React.FC<UserMenuProps> = ({ user }) => {
   const { handleLogout } = useAuth();
   const { t } = useTranslation("navigation");
@@ -57,6 +60,7 @@ const UserMenu: React.FC<UserMenuProps> = ({ user }) => {
   };
 
   const hideExpiryDate = getSetting("hide_expiry_date", false);
+  const isPharmacy = getSetting("business_type", "equipment") === "pharmacy";
 
   // Recursively filter nav items: drop expiry-only routes when disabled, drop
   // routes the user isn't allowed to see, and keep a parent (children) item
@@ -64,6 +68,7 @@ const UserMenu: React.FC<UserMenuProps> = ({ user }) => {
   const filterReportItems = (items: NavItem[]): NavItem[] =>
     items.reduce<NavItem[]>((acc, item) => {
       if (hideExpiryDate && EXPIRY_ONLY_ROUTES.includes(item.to)) return acc;
+      if (!isPharmacy && PHARMACY_ONLY_ROUTES.includes(item.to)) return acc;
       if (item.children && item.children.length > 0) {
         const filteredChildren = filterReportItems(item.children);
         if (filteredChildren.length > 0) {

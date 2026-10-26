@@ -357,5 +357,29 @@
     "footerTextHelper": "سيظهر هذا النص في أسفل ملف PDF.",
     "dateVariableHintPrefix": "يمكنك استخدام",
     "dateVariableHintSuffix": "في المحتوى لاستبدال التاريخ المحدد عند الطباعة.",
-    "saveButton": "حفظ"
-  }
+    "saveButton": "حفظ",
+    "insuranceClaims": {
+        "title": "المطالبة — مستحقات شركات التأمين",
+        "startDate": "من تاريخ",
+        "endDate": "إلى تاريخ",
+        "company": "شركة التأمين",
+        "allCompanies": "كل الشركات",
+        "apply": "عرض",
+        "invoicesCount": "عدد الفواتير",
+        "originalTotal": "إجمالي الفواتير الأصلي",
+        "patientShare": "المبلغ بعد التحمل",
+        "claimAmount": "مبلغ المطالبة",
+        "companiesSummary": "ملخص الشركات",
+        "detailsFor": "تفاصيل فواتير {{company}}",
+        "invoiceNo": "رقم الفاتورة",
+        "date": "التاريخ",
+        "patient": "المريض",
+        "cardNumber": "رقم البطاقة",
+        "copay": "نسبة التحمل",
+        "total": "الإجمالي",
+        "empty": "لا توجد فواتير تأمين في هذه الفترة",
+        "clickCompanyHint": "اضغط على الشركة لعرض تفاصيل فواتيرها",
+        "close": "إغلاق",
+        "exportExcel": "تصدير Excel"
+    }
+}

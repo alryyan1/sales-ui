@@ -12,7 +12,8 @@
     "sales": "سلوك المبيعات",
     "pos": "نقاط البيع",
     "purchases": "المشتريات",
-    "pdf": "شعار الفواتير"
+    "pdf": "شعار الفواتير",
+    "insurance": "شركات التأمين"
   },
 
   "companyInfo": {
@@ -169,5 +170,29 @@
     "showSignatureLabel": "إظهار التوقيع في فاتورة البيع (A4)",
     "toggleSaveSuccess": "تم الحفظ",
     "toggleSaveError": "فشل الحفظ"
+  },
+
+  "insurance": {
+    "title": "شركات التأمين",
+    "description": "أضف وعدّل شركات التأمين المتعامل معها.",
+    "add": "إضافة شركة تأمين",
+    "edit": "تعديل شركة التأمين",
+    "delete": "حذف",
+    "name": "اسم الشركة",
+    "phone": "رقم الهاتف",
+    "email": "البريد الإلكتروني",
+    "optional": "اختياري",
+    "save": "حفظ",
+    "cancel": "إلغاء",
+    "empty": "لا توجد شركات تأمين بعد",
+    "nameRequired": "اسم الشركة مطلوب",
+    "loadError": "تعذر تحميل شركات التأمين",
+    "saveSuccess": "تم حفظ شركة التأمين",
+    "saveError": "فشل حفظ شركة التأمين",
+    "deleteSuccess": "تم حذف شركة التأمين",
+    "deleteError": "فشل حذف شركة التأمين",
+    "deleteHasPatients": "لا يمكن حذف شركة التأمين لأنها مرتبطة بمرضى",
+    "deleteConfirmTitle": "حذف شركة التأمين",
+    "deleteConfirmMessage": "هل أنت متأكد من حذف \"{{name}}\"؟"
   }
 }

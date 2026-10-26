@@ -57,6 +57,7 @@ import apiClient from "@/lib/axios";
 import saleService, { Sale } from "@/services/saleService";
 import saleReturnService, { SaleReturn } from "@/services/saleReturnService";
 import clientService, { PaginatedResponse } from "@/services/clientService";
+import { warehouseService } from "@/services/warehouseService";
 import { getSaleStatus, translateSaleStatus, type SaleStatusInfo } from "@/lib/saleStatus";
 import { SaleDetailsDialog } from "@/components/sales/SaleDetailsDialog";
 
@@ -65,6 +66,7 @@ interface SalesAdvancedFilterValues {
   clientName: string;
   userId: string;
   shiftId: string;
+  warehouseId: string;
 }
 
 const { Title, Text } = Typography;
@@ -162,7 +164,13 @@ function resolveDateRange(preset: DatePreset, custom: DateRange | undefined) {
   }
 }
 
-const EMPTY_ADVANCED: SalesAdvancedFilterValues = { clientId: "", clientName: "", userId: "", shiftId: "" };
+const EMPTY_ADVANCED: SalesAdvancedFilterValues = {
+  clientId: "",
+  clientName: "",
+  userId: "",
+  shiftId: "",
+  warehouseId: "",
+};
 
 const SalesListPage: React.FC = () => {
   const navigate = useNavigate();
@@ -189,6 +197,7 @@ const SalesListPage: React.FC = () => {
     clientName: searchParams.get("clientName") ?? "",
     userId: searchParams.get("userId") ?? "",
     shiftId: searchParams.get("shiftId") ?? "",
+    warehouseId: searchParams.get("warehouseId") ?? "",
   });
   const [page, setPage] = useState(Number(searchParams.get("page") || "1"));
   const [perPage, setPerPage] = useState(25);
@@ -246,6 +255,7 @@ const SalesListPage: React.FC = () => {
     }
     if (advanced.userId) next.set("userId", advanced.userId);
     if (advanced.shiftId) next.set("shiftId", advanced.shiftId);
+    if (advanced.warehouseId) next.set("warehouseId", advanced.warehouseId);
     next.set("page", String(page));
     setSearchParams(next, { replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -261,6 +271,7 @@ const SalesListPage: React.FC = () => {
     if (advanced.clientId) qs.set("client_id", advanced.clientId);
     if (advanced.userId) qs.set("user_id", advanced.userId);
     if (advanced.shiftId) qs.set("shift_id", advanced.shiftId);
+    if (advanced.warehouseId) qs.set("warehouse_id", advanced.warehouseId);
     return qs.toString();
   }, [debouncedSearch, dateRange, advanced]);
 
@@ -282,13 +293,22 @@ const SalesListPage: React.FC = () => {
   // Sale returns matching the same shift/date/cashier filters as the sales list — the
   // search/client filters don't apply here since a return isn't tied to those directly.
   const saleReturnsQuery = useQuery({
-    queryKey: ["sales-list-returns", returnsPage, advanced.shiftId, advanced.userId, dateRange.start, dateRange.end],
+    queryKey: [
+      "sales-list-returns",
+      returnsPage,
+      advanced.shiftId,
+      advanced.userId,
+      advanced.warehouseId,
+      dateRange.start,
+      dateRange.end,
+    ],
     queryFn: () =>
       saleReturnService.getSaleReturns({
         page: returnsPage,
         per_page: RETURNS_PER_PAGE,
         shift_id: advanced.shiftId ? Number(advanced.shiftId) : null,
         user_id: advanced.userId ? Number(advanced.userId) : null,
+        warehouse_id: advanced.warehouseId ? Number(advanced.warehouseId) : null,
         start_date: dateRange.start,
         end_date: dateRange.end,
       }),
@@ -307,6 +327,11 @@ const SalesListPage: React.FC = () => {
     staleTime: 5 * 60 * 1000,
   });
   const shiftsQuery = useShifts();
+  const warehousesQuery = useQuery({
+    queryKey: ["warehouses-all"],
+    queryFn: () => warehouseService.getAll(),
+    staleTime: 5 * 60 * 1000,
+  });
   const clientResultsQuery = useQuery({
     queryKey: ["sales-filter-clients", debouncedClientSearch],
     queryFn: () => clientService.autocompleteClients(debouncedClientSearch, 20),
@@ -362,7 +387,9 @@ const SalesListPage: React.FC = () => {
   }, [sales, page, perPage, filterQs, queryClient]);
 
   const hasActiveFilters =
-    debouncedSearch !== "" || datePreset !== "today" || !!advanced.clientId || !!advanced.userId || !!advanced.shiftId;
+    debouncedSearch !== "" || datePreset !== "today" || !!advanced.clientId || !!advanced.userId ||
+    !!advanced.shiftId ||
+    !!advanced.warehouseId;
 
   const refetchAll = () => {
     salesQuery.refetch();
@@ -389,6 +416,7 @@ const SalesListPage: React.FC = () => {
     if (advanced.clientId) params.append("client_id", advanced.clientId);
     if (advanced.userId) params.append("user_id", advanced.userId);
     if (advanced.shiftId) params.append("shift_id", advanced.shiftId);
+    if (advanced.warehouseId) params.append("warehouse_id", advanced.warehouseId);
     if (debouncedSearch) params.append("search", debouncedSearch);
     return params;
   };
@@ -805,6 +833,18 @@ const SalesListPage: React.FC = () => {
                 value={advanced.userId || undefined}
                 onChange={(value) => setAdvanced((p) => ({ ...p, userId: value ?? "" }))}
                 options={(usersQuery.data ?? []).map((u) => ({ value: String(u.id), label: u.name }))}
+              />
+
+              <Select
+                allowClear
+                showSearch
+                optionFilterProp="label"
+                placeholder={t("allWarehouses")}
+                style={{ width: 170 }}
+                loading={warehousesQuery.isLoading}
+                value={advanced.warehouseId || undefined}
+                onChange={(value) => setAdvanced((p) => ({ ...p, warehouseId: value ?? "" }))}
+                options={(warehousesQuery.data ?? []).map((w) => ({ value: String(w.id), label: w.name }))}
               />
 
               {posMode === "shift" && (
