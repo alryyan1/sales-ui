@@ -4,6 +4,7 @@ import apiClient, { getValidationErrors, getErrorMessage } from "../lib/axios";
 // Interface for the settings object (should match keys in config/app_settings.php)
 export interface AppSettings {
   company_name: string;
+  company_name_en?: string;
   company_address: string;
   company_phone: string;
   company_phone_2?: string;
@@ -27,7 +28,7 @@ export interface AppSettings {
   invoice_branding_type?: "logo" | "header";
   logo_position?: "left" | "right" | "both";
   stamp_position?: "left" | "center" | "right";
-  invoice_template?: "classic" | "modern";
+  invoice_template?: "classic" | "modern" | "letterhead";
   logo_height?: number;
   logo_width?: number;
   pdf_font?: string;

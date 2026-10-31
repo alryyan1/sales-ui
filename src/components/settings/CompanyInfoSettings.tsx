@@ -38,6 +38,27 @@ export const CompanyInfoSettings = ({ control }: CompanyInfoSettingsProps) => {
           />
         </div>
 
+        {/* Company Name (English) — second line on the letterhead invoice */}
+        <div className="w-full space-y-2 sm:w-[calc(50%-12px)]">
+          <Controller
+            name="company_name_en"
+            control={control}
+            render={({ field }) => (
+              <>
+                <Label htmlFor="company_name_en">{t("companyInfo.companyNameEn")}</Label>
+                <Input
+                  id="company_name_en"
+                  {...field}
+                  value={field.value || ""}
+                  placeholder="Company Name Enterprises"
+                  dir="ltr"
+                  className="text-left"
+                />
+              </>
+            )}
+          />
+        </div>
+
         {/* Phone 1 */}
         <div className="w-full space-y-2 sm:w-[calc(50%-12px)]">
           <Controller

@@ -56,6 +56,7 @@ const SettingsPage: React.FC = () => {
   const form = useForm<SettingsFormValues>({
     defaultValues: {
       company_name: "",
+      company_name_en: "",
       company_address: "",
       company_phone: "",
       company_email: "",

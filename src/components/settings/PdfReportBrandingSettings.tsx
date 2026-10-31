@@ -22,7 +22,7 @@ const INVOICE_REPORT_KEY = "invoice";
 
 type LogoPosition = "left" | "right" | "both";
 type StampPosition = "left" | "center" | "right";
-type InvoiceTemplate = "classic" | "modern";
+type InvoiceTemplate = "classic" | "modern" | "letterhead";
 
 function ImageUploadTile({
   label,
@@ -110,8 +110,7 @@ export const PdfReportBrandingSettings: React.FC = () => {
     setStampPosition((settings.stamp_position as StampPosition) ?? "right");
     if (settings.company_logo_url) setLogoPreview(settings.company_logo_url);
     if (settings.company_stamp_url) setStampPreview(settings.company_stamp_url);
-    if (settings.company_signature_url) setSignaturePreview(settings.company_signature_url);
-  }, [settings]);
+    if (settings.company_signature_url) setSignaturePreview(settings.company_signature_url);  }, [settings]);
 
   useEffect(() => {
     pdfReportSettingService
@@ -247,6 +246,7 @@ export const PdfReportBrandingSettings: React.FC = () => {
             options={[
               { value: "classic", label: t("pdf.invoiceTemplateClassic") },
               { value: "modern", label: t("pdf.invoiceTemplateModern") },
+              { value: "letterhead", label: t("pdf.invoiceTemplateLetterhead") },
             ]}
             className={savingInvoiceTemplate ? "pointer-events-none opacity-60" : undefined}
           />
