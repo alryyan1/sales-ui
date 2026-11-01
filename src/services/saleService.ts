@@ -71,6 +71,36 @@ export interface SalePatient {
   insurance_card_number: string;
   insurance_company_id: number;
   insurance_company_name?: string | null;
+  insurance_sub_company_id?: number | null;
+  insurance_sub_company_name?: string | null;
+  /** Max original invoice total (before co-pay) for this patient; null = no cap. */
+  invoice_cap?: number | null;
+  /** "fixed": co-pay comes from the company and can't be edited at the POS. */
+  copay_type?: "fixed" | "variable";
+}
+
+/**
+ * True when an insured sale's original invoice total (subtotal - discount,
+ * before co-pay) exceeds the patient's insurance cap. Payments are blocked
+ * until items are removed (the API enforces the same rule).
+ */
+export function isOverInsuranceCap(sale: Sale | null | undefined): boolean {
+  return wouldExceedInsuranceCap(sale, 0);
+}
+
+/**
+ * True when adding `addedAmount` to the sale would push its original invoice
+ * total over the patient's insurance cap (used to block adding products).
+ */
+export function wouldExceedInsuranceCap(sale: Sale | null | undefined, addedAmount: number): boolean {
+  const cap = sale?.patient?.invoice_cap;
+  if (!sale || cap == null) return false;
+  const subtotal =
+    sale.subtotal != null
+      ? Number(sale.subtotal)
+      : (sale.items ?? []).reduce((sum, i) => sum + Number(i.total_price ?? 0), 0);
+  const total = Number(sale.total_before_copay ?? subtotal - Number(sale.discount_amount ?? 0));
+  return total + addedAmount > Number(cap) + 1e-6;
 }
 
 export interface Sale {
@@ -285,7 +315,12 @@ const saleService = {
    */
   attachPatient: async (
     saleId: number,
-    data: { name: string; insurance_card_number: string; insurance_company_id: number },
+    data: {
+      name: string;
+      insurance_card_number: string;
+      insurance_company_id: number;
+      insurance_sub_company_id?: number | null;
+    },
   ): Promise<Sale> => {
     const response = await apiClient.post<{ sale: Sale }>(`/sales/${saleId}/patient`, data);
     return response.data.sale;

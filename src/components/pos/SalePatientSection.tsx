@@ -52,7 +52,11 @@ export const SalePatientSection: React.FC<SalePatientSectionProps> = ({
   const [name, setName] = useState("");
   const [cardNumber, setCardNumber] = useState("");
   const [companyId, setCompanyId] = useState<number | "">("");
+  const [subCompanyId, setSubCompanyId] = useState<number | "">("");
   const [saving, setSaving] = useState(false);
+
+  const selectedCompany = companies.find((c) => c.id === companyId);
+  const subCompanies = selectedCompany?.sub_companies ?? [];
 
   const [copayValue, setCopayValue] = useState("");
   const [copayLoading, setCopayLoading] = useState(false);
@@ -61,6 +65,8 @@ export const SalePatientSection: React.FC<SalePatientSectionProps> = ({
   const hasPayments = (sale.payments?.length ?? 0) > 0;
   const patient = sale.patient;
   const copay = sale.copay_percentage;
+  // Fixed co-pay is set by the insurance company on registration and locked here.
+  const isFixedCopay = patient?.copay_type === "fixed";
 
   useEffect(() => {
     setCopayValue("");
@@ -70,6 +76,7 @@ export const SalePatientSection: React.FC<SalePatientSectionProps> = ({
     setName("");
     setCardNumber("");
     setCompanyId("");
+    setSubCompanyId("");
     setDialogOpen(true);
     setCompaniesLoading(true);
     try {
@@ -92,6 +99,7 @@ export const SalePatientSection: React.FC<SalePatientSectionProps> = ({
         name: name.trim(),
         insurance_card_number: cardNumber.trim(),
         insurance_company_id: Number(companyId),
+        insurance_sub_company_id: subCompanyId === "" ? null : Number(subCompanyId),
       });
       onSaleUpdated(updated);
       setDialogOpen(false);
@@ -192,15 +200,16 @@ export const SalePatientSection: React.FC<SalePatientSectionProps> = ({
             sx={{ fontSize: "0.68rem", mt: 0.25 }}
             color="text.secondary"
             noWrap
-            title={`${patient.insurance_company_name ?? ""} — ${patient.insurance_card_number}`}
+            title={`${patient.insurance_company_name ?? ""}${patient.insurance_sub_company_name ? ` / ${patient.insurance_sub_company_name}` : ""} — ${patient.insurance_card_number}`}
           >
             {patient.insurance_company_name ?? "—"}
+            {patient.insurance_sub_company_name && ` / ${patient.insurance_sub_company_name}`}
             {"  ·  "}
             <span dir="ltr">{patient.insurance_card_number}</span>
           </Typography>
 
           {/* Co-pay — works like a percentage discount: the patient pays only this share. */}
-          {!hasPayments && (
+          {!hasPayments && !isFixedCopay && (
             <Stack direction="row" alignItems="center" gap={0.5} sx={{ mt: 0.6 }}>
               <Typography sx={{ fontSize: "0.7rem", flex: 1 }} color="text.secondary">
                 {t("copayLabel")}
@@ -268,7 +277,10 @@ export const SalePatientSection: React.FC<SalePatientSectionProps> = ({
               <Select
                 value={companyId}
                 label={t("insuranceCompanyLabel")}
-                onChange={(e) => setCompanyId(e.target.value as number)}
+                onChange={(e) => {
+                  setCompanyId(e.target.value as number);
+                  setSubCompanyId("");
+                }}
                 disabled={companiesLoading}
               >
                 {companies.map((c) => (
@@ -278,6 +290,31 @@ export const SalePatientSection: React.FC<SalePatientSectionProps> = ({
                 ))}
               </Select>
             </FormControl>
+            {selectedCompany?.copay_type === "fixed" && (
+              <Typography variant="caption" color="info.dark" fontWeight={700}>
+                {t("fixedCopayNotice", { percent: selectedCompany.copay_percentage ?? 0 })}
+              </Typography>
+            )}
+            {/* Optional — only offered when the chosen company has sub-companies. */}
+            {subCompanies.length > 0 && (
+              <FormControl size="small">
+                <InputLabel>{t("insuranceSubCompanyLabel")}</InputLabel>
+                <Select
+                  value={subCompanyId}
+                  label={t("insuranceSubCompanyLabel")}
+                  onChange={(e) => setSubCompanyId(e.target.value as number | "")}
+                >
+                  <MenuItem value="">
+                    <em>{t("noSubCompany")}</em>
+                  </MenuItem>
+                  {subCompanies.map((s) => (
+                    <MenuItem key={s.id} value={s.id}>
+                      {s.name}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+            )}
             {!companiesLoading && companies.length === 0 && (
               <Typography variant="caption" color="error">
                 {t("noInsuranceCompanies")}

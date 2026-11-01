@@ -301,6 +301,8 @@
   "cannotAddProductsFullyPaid": "Cannot add products to a fully paid sale",
   "onlySaleCreatorCanAddItems": "Only the user who created this sale can add items to it",
   "onlySaleCreatorCanPay": "Only the user who created this sale can add payments to it",
+  "insuranceCapAddBlockedToast": "Cannot add the product: the invoice total would exceed the insurance cap",
+  "insuranceCapExceededToast": "The original invoice total exceeds the insurance cap — remove a product to complete the sale",
   "productAddedToast": "Product added",
   "productNotFoundByBarcode": "No product found with this barcode",
   "enterValidInvoiceNumberToast": "Enter a valid invoice number",

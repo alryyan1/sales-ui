@@ -6,7 +6,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { isAxiosError } from "axios";
 import { useTranslation } from "react-i18next";
-import { Loader2, Pencil, Plus, Trash2 } from "lucide-react";
+import { Loader2, Pencil, Plus, Trash2, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -36,25 +36,49 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { SettingsSection } from "./shared/SettingsSection";
+import { useFormatCurrency } from "@/hooks/useFormatCurrency";
 
 import insuranceCompanyService, {
+  CopayType,
   InsuranceCompany,
   InsuranceCompanyFormData,
+  InsuranceSubCompany,
 } from "@/services/insuranceCompanyService";
 
-const EMPTY_FORM: InsuranceCompanyFormData = { name: "", phone: "", email: "" };
+// Numbers are kept as strings while editing so the inputs can be cleared.
+interface FormState {
+  name: string;
+  phone: string;
+  email: string;
+  invoice_cap: string;
+  copay_type: CopayType;
+  copay_percentage: string;
+  sub_companies: InsuranceSubCompany[];
+}
+
+const EMPTY_FORM: FormState = {
+  name: "",
+  phone: "",
+  email: "",
+  invoice_cap: "",
+  copay_type: "variable",
+  copay_percentage: "",
+  // Always start with one (possibly blank) sub-company field.
+  sub_companies: [{ name: "" }],
+};
 
 export const InsuranceCompaniesSettings: React.FC = () => {
   const { t } = useTranslation("adminSettings");
+  const formatCurrency = useFormatCurrency();
 
   const [companies, setCompanies] = useState<InsuranceCompany[]>([]);
   const [loading, setLoading] = useState(true);
 
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<InsuranceCompany | null>(null);
-  const [formData, setFormData] =
-    useState<InsuranceCompanyFormData>(EMPTY_FORM);
+  const [formData, setFormData] = useState<FormState>(EMPTY_FORM);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
   const [saving, setSaving] = useState(false);
 
@@ -91,6 +115,14 @@ export const InsuranceCompaniesSettings: React.FC = () => {
       name: company.name,
       phone: company.phone ?? "",
       email: company.email ?? "",
+      invoice_cap:
+        company.invoice_cap !== null ? String(company.invoice_cap) : "",
+      copay_type: company.copay_type ?? "variable",
+      copay_percentage:
+        company.copay_percentage !== null ? String(company.copay_percentage) : "",
+      sub_companies: company.sub_companies?.length
+        ? company.sub_companies.map((s) => ({ ...s }))
+        : [{ name: "" }],
     });
     setFieldErrors({});
     setDialogOpen(true);
@@ -101,10 +133,33 @@ export const InsuranceCompaniesSettings: React.FC = () => {
       setFieldErrors({ name: [t("insurance.nameRequired")] });
       return;
     }
+    const capText = formData.invoice_cap.trim();
+    const invoiceCap = capText === "" ? null : Number(capText);
+    if (invoiceCap !== null && (isNaN(invoiceCap) || invoiceCap < 0)) {
+      setFieldErrors({ invoice_cap: [t("insurance.invoiceCapInvalid")] });
+      return;
+    }
+    const isFixedCopay = formData.copay_type === "fixed";
+    const copayText = formData.copay_percentage.trim();
+    const copayPercentage = Number(copayText);
+    if (
+      isFixedCopay &&
+      (copayText === "" || isNaN(copayPercentage) || copayPercentage < 0 || copayPercentage > 100)
+    ) {
+      setFieldErrors({ copay_percentage: [t("insurance.copayPercentageInvalid")] });
+      return;
+    }
     const payload: InsuranceCompanyFormData = {
       name: formData.name.trim(),
-      phone: formData.phone?.trim() || null,
-      email: formData.email?.trim() || null,
+      phone: formData.phone.trim() || null,
+      email: formData.email.trim() || null,
+      invoice_cap: invoiceCap,
+      copay_type: formData.copay_type,
+      copay_percentage: isFixedCopay ? copayPercentage : null,
+      // Blank rows are ignored rather than rejected.
+      sub_companies: formData.sub_companies
+        .map((s) => ({ ...s, name: s.name.trim() }))
+        .filter((s) => s.name !== ""),
     };
 
     setSaving(true);
@@ -160,6 +215,31 @@ export const InsuranceCompaniesSettings: React.FC = () => {
     }
   };
 
+  const updateSubCompany = (index: number, name: string) =>
+    setFormData((f) => ({
+      ...f,
+      sub_companies: f.sub_companies.map((s, i) =>
+        i === index ? { ...s, name } : s,
+      ),
+    }));
+
+  const addSubCompany = () =>
+    setFormData((f) => ({
+      ...f,
+      sub_companies: [...f.sub_companies, { name: "" }],
+    }));
+
+  const removeSubCompany = (index: number) =>
+    setFormData((f) => ({
+      ...f,
+      sub_companies: f.sub_companies.filter((_, i) => i !== index),
+    }));
+
+  // First server error reported for any sub_companies.N.name field.
+  const subCompanyError = Object.entries(fieldErrors).find(([key]) =>
+    key.startsWith("sub_companies"),
+  )?.[1]?.[0];
+
   const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Enter") {
       e.preventDefault();
@@ -194,20 +274,29 @@ export const InsuranceCompaniesSettings: React.FC = () => {
                   <TableHead className="text-start">
                     {t("insurance.email")}
                   </TableHead>
+                  <TableHead className="text-start">
+                    {t("insurance.subCompanies")}
+                  </TableHead>
+                  <TableHead className="text-start">
+                    {t("insurance.invoiceCap")}
+                  </TableHead>
+                  <TableHead className="text-start">
+                    {t("insurance.copay")}
+                  </TableHead>
                   <TableHead className="w-24" />
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {loading ? (
                   <TableRow>
-                    <TableCell colSpan={4} className="py-8 text-center">
+                    <TableCell colSpan={7} className="py-8 text-center">
                       <Loader2 className="mx-auto size-5 animate-spin text-muted-foreground" />
                     </TableCell>
                   </TableRow>
                 ) : companies.length === 0 ? (
                   <TableRow>
                     <TableCell
-                      colSpan={4}
+                      colSpan={7}
                       className="py-8 text-center text-sm text-muted-foreground"
                     >
                       {t("insurance.empty")}
@@ -224,6 +313,23 @@ export const InsuranceCompaniesSettings: React.FC = () => {
                       </TableCell>
                       <TableCell className="text-start">
                         <span dir="ltr">{company.email || "—"}</span>
+                      </TableCell>
+                      <TableCell className="text-start text-sm">
+                        {company.sub_companies?.length
+                          ? company.sub_companies.map((s) => s.name).join("، ")
+                          : "—"}
+                      </TableCell>
+                      <TableCell className="text-start">
+                        {company.invoice_cap !== null
+                          ? formatCurrency(company.invoice_cap)
+                          : t("insurance.noCap")}
+                      </TableCell>
+                      <TableCell className="text-start">
+                        {company.copay_type === "fixed"
+                          ? t("insurance.copayFixedValue", {
+                              percent: company.copay_percentage ?? 0,
+                            })
+                          : t("insurance.copayVariable")}
                       </TableCell>
                       <TableCell>
                         <div className="flex justify-end gap-1">
@@ -260,7 +366,7 @@ export const InsuranceCompaniesSettings: React.FC = () => {
           open={dialogOpen}
           onOpenChange={(open) => !saving && setDialogOpen(open)}
         >
-          <DialogContent dir="rtl" className="sm:max-w-md">
+          <DialogContent dir="rtl" className="max-h-[90vh] overflow-y-auto sm:max-w-md">
             <DialogHeader>
               <DialogTitle>
                 {editing ? t("insurance.edit") : t("insurance.add")}
@@ -283,6 +389,49 @@ export const InsuranceCompaniesSettings: React.FC = () => {
                   <p className="text-xs text-destructive">
                     {fieldErrors.name[0]}
                   </p>
+                )}
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="insurance-sub-company-0">
+                  {t("insurance.subCompanies")}{" "}
+                  <span className="text-xs text-muted-foreground">
+                    ({t("insurance.optional")})
+                  </span>
+                </Label>
+                {formData.sub_companies.map((sub, index) => (
+                  <div key={sub.id ?? `new-${index}`} className="flex gap-2">
+                    <Input
+                      id={`insurance-sub-company-${index}`}
+                      value={sub.name}
+                      onChange={(e) => updateSubCompany(index, e.target.value)}
+                      onKeyDown={onKeyDown}
+                    />
+                    {/* The first row adds another field; extra rows can be removed. */}
+                    {index === 0 ? (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="icon"
+                        onClick={addSubCompany}
+                        title={t("insurance.addSubCompany")}
+                      >
+                        <Plus className="size-4" />
+                      </Button>
+                    ) : (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => removeSubCompany(index)}
+                        title={t("insurance.removeSubCompany")}
+                      >
+                        <X className="size-4" />
+                      </Button>
+                    )}
+                  </div>
+                ))}
+                {subCompanyError && (
+                  <p className="text-xs text-destructive">{subCompanyError}</p>
                 )}
               </div>
               <div className="space-y-1.5">
@@ -327,6 +476,84 @@ export const InsuranceCompaniesSettings: React.FC = () => {
                 {fieldErrors.email && (
                   <p className="text-xs text-destructive">
                     {fieldErrors.email[0]}
+                  </p>
+                )}
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="insurance-invoice-cap">
+                  {t("insurance.invoiceCap")}{" "}
+                  <span className="text-xs text-muted-foreground">
+                    ({t("insurance.optional")})
+                  </span>
+                </Label>
+                <Input
+                  id="insurance-invoice-cap"
+                  type="number"
+                  min={0}
+                  step="any"
+                  dir="ltr"
+                  value={formData.invoice_cap}
+                  onChange={(e) =>
+                    setFormData((f) => ({ ...f, invoice_cap: e.target.value }))
+                  }
+                  onKeyDown={onKeyDown}
+                />
+                <p className="text-xs text-muted-foreground">
+                  {t("insurance.invoiceCapHelp")}
+                </p>
+                {fieldErrors.invoice_cap && (
+                  <p className="text-xs text-destructive">
+                    {fieldErrors.invoice_cap[0]}
+                  </p>
+                )}
+              </div>
+              <div className="space-y-1.5">
+                <Label>{t("insurance.copay")}</Label>
+                <RadioGroup
+                  dir="rtl"
+                  className="flex gap-6"
+                  value={formData.copay_type}
+                  onValueChange={(value) =>
+                    setFormData((f) => ({ ...f, copay_type: value as CopayType }))
+                  }
+                >
+                  <div className="flex items-center gap-2">
+                    <RadioGroupItem value="variable" id="insurance-copay-variable" />
+                    <Label htmlFor="insurance-copay-variable" className="font-normal">
+                      {t("insurance.copayVariable")}
+                    </Label>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <RadioGroupItem value="fixed" id="insurance-copay-fixed" />
+                    <Label htmlFor="insurance-copay-fixed" className="font-normal">
+                      {t("insurance.copayFixed")}
+                    </Label>
+                  </div>
+                </RadioGroup>
+                {formData.copay_type === "fixed" ? (
+                  <Input
+                    id="insurance-copay-percentage"
+                    type="number"
+                    min={0}
+                    max={100}
+                    step="any"
+                    dir="ltr"
+                    placeholder="%"
+                    value={formData.copay_percentage}
+                    onChange={(e) =>
+                      setFormData((f) => ({ ...f, copay_percentage: e.target.value }))
+                    }
+                    onKeyDown={onKeyDown}
+                  />
+                ) : null}
+                <p className="text-xs text-muted-foreground">
+                  {formData.copay_type === "fixed"
+                    ? t("insurance.copayFixedHelp")
+                    : t("insurance.copayVariableHelp")}
+                </p>
+                {fieldErrors.copay_percentage && (
+                  <p className="text-xs text-destructive">
+                    {fieldErrors.copay_percentage[0]}
                   </p>
                 )}
               </div>

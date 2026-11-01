@@ -161,6 +161,9 @@ const UserFormModal: React.FC<UserFormModalProps> = ({
           roles: data.roles,
           warehouse_id: warehouseId,
           allowed_navs: allowedNavs,
+          // Left empty = keep the current password.
+          password: data.password || undefined,
+          password_confirmation: data.password ? data.password_confirmation : undefined,
         });
       } else {
         savedUser = await userService.createUser({
@@ -279,17 +282,27 @@ const UserFormModal: React.FC<UserFormModalProps> = ({
               </Form.Item>
             </div>
 
-            {/* ── Password (create only) ── */}
-            {!isEditMode && (
-              <>
+            {/* ── Password (required on create, optional on edit) ── */}
+            <>
                 <Divider style={{ margin: "4px 0 16px" }} />
-                <SectionLabel icon={<KeyRound size={14} />}>كلمة المرور</SectionLabel>
+                <SectionLabel
+                  icon={<KeyRound size={14} />}
+                  extra={
+                    isEditMode ? (
+                      <Text type="secondary" style={{ fontSize: 12 }}>
+                        اتركها فارغة للإبقاء على كلمة المرور الحالية
+                      </Text>
+                    ) : undefined
+                  }
+                >
+                  {isEditMode ? "تغيير كلمة المرور" : "كلمة المرور"}
+                </SectionLabel>
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 12 }}>
                   <Form.Item
                     name="password"
-                    label="كلمة المرور"
+                    label={isEditMode ? "كلمة المرور الجديدة" : "كلمة المرور"}
                     rules={[
-                      { required: true, message: "كلمة المرور مطلوبة" },
+                      { required: !isEditMode, message: "كلمة المرور مطلوبة" },
                       { min: 8, message: "كلمة المرور يجب أن تكون 8 أحرف على الأقل" },
                     ]}
                     extra={
@@ -309,14 +322,18 @@ const UserFormModal: React.FC<UserFormModalProps> = ({
                       ) : undefined
                     }
                   >
-                    <Input.Password placeholder="8 أحرف على الأقل" />
+                    <Input.Password placeholder="8 أحرف على الأقل" autoComplete="new-password" />
                   </Form.Item>
                   <Form.Item
                     name="password_confirmation"
                     label="تأكيد كلمة المرور"
                     dependencies={["password"]}
                     rules={[
-                      { required: true, message: "يرجى تأكيد كلمة المرور" },
+                      // On edit, confirmation is only needed once a new password is typed.
+                      ({ getFieldValue }) => ({
+                        required: !isEditMode || !!getFieldValue("password"),
+                        message: "يرجى تأكيد كلمة المرور",
+                      }),
                       ({ getFieldValue }) => ({
                         validator(_, value) {
                           if (!value || getFieldValue("password") === value) return Promise.resolve();
@@ -325,11 +342,10 @@ const UserFormModal: React.FC<UserFormModalProps> = ({
                       }),
                     ]}
                   >
-                    <Input.Password placeholder="أعد إدخال كلمة المرور" />
+                    <Input.Password placeholder="أعد إدخال كلمة المرور" autoComplete="new-password" />
                   </Form.Item>
                 </div>
-              </>
-            )}
+            </>
 
             <Divider style={{ margin: "4px 0 16px" }} />
 

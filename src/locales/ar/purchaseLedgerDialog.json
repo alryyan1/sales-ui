@@ -19,6 +19,7 @@
     "checkOrTransferNumberPlaceholder": "رقم الشيك أو الحوالة",
     "savePayment": "حفظ الدفعة",
     "amountMustBeGreaterThanZero": "يجب أن يكون المبلغ أكبر من 0",
+    "amountExceedsBalance": "المبلغ أكبر من المتبقي على الفاتورة ({{amount}})",
     "paymentMethodRequired": "طريقة الدفع مطلوبة",
     "paymentDateRequired": "تاريخ الدفع مطلوب",
     "methodCash": "كاش",

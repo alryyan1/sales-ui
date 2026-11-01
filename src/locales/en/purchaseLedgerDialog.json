@@ -19,6 +19,7 @@
     "checkOrTransferNumberPlaceholder": "Check or transfer number",
     "savePayment": "Save Payment",
     "amountMustBeGreaterThanZero": "Amount must be greater than 0",
+    "amountExceedsBalance": "Amount exceeds the remaining balance ({{amount}})",
     "paymentMethodRequired": "Payment method is required",
     "paymentDateRequired": "Payment date is required",
     "methodCash": "Cash",

@@ -37,7 +37,7 @@ import RequestQuoteIcon from "@mui/icons-material/RequestQuote";
 import AccountBalanceIcon from "@mui/icons-material/AccountBalance";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
-import { Sale, Payment } from "@/services/saleService";
+import { Sale, Payment, isOverInsuranceCap } from "@/services/saleService";
 import { Client } from "@/services/clientService";
 import { useAuth } from "@/context/AuthContext";
 import { useSettings } from "@/context/SettingsContext";
@@ -273,6 +273,8 @@ export const SaleSummaryPanel: React.FC<SaleSummaryPanelProps> = ({
       ? Number(selectedSale.due_amount)
       : Math.max(0, total - paid);
   const isFullyPaid = due <= 0;
+  const invoiceCap = selectedSale.patient?.invoice_cap ?? null;
+  const overInsuranceCap = isOverInsuranceCap(selectedSale);
 
   return (
     <Box sx={{ width: { xs: "100%", md: 300 }, flexShrink: 0 }}>
@@ -662,6 +664,15 @@ export const SaleSummaryPanel: React.FC<SaleSummaryPanelProps> = ({
               bg={isFullyPaid ? "#f0fdf4" : "#fff5f5"}
             />
           </Box>
+          {overInsuranceCap && invoiceCap != null && (
+            <Typography
+              sx={{ fontSize: "0.72rem", px: 1, py: 0.6, borderRadius: 1, bgcolor: "#fff5f5", border: "1px solid", borderColor: "error.light", display: "block" }}
+              color="error.dark"
+              fontWeight={700}
+            >
+              {tSummary("insuranceCapExceeded", { cap: formatNumber(Number(invoiceCap), currencyDecimals) })}
+            </Typography>
+          )}
           {!selectedSale?.payments?.length > 0 && <Stack direction="row" alignItems="center" gap={0.5}>
             <FormControl size="small" sx={{ minWidth: 80 }}>
               <InputLabel sx={{ fontSize: "0.75rem" }}>{t("discount")}</InputLabel>
@@ -792,7 +803,7 @@ export const SaleSummaryPanel: React.FC<SaleSummaryPanelProps> = ({
                     <IconButton
                       size="small"
                       onClick={handleAddPayment}
-                      disabled={!canPayThisSale || addPaymentLoading || !newPaymentAmount.trim()}
+                      disabled={!canPayThisSale || overInsuranceCap || addPaymentLoading || !newPaymentAmount.trim()}
                       sx={{ bgcolor: "primary.main", color: "white", "&:hover": { bgcolor: "primary.dark" }, "&.Mui-disabled": { bgcolor: "grey.200" }, width: 30, height: 30, borderRadius: 1 }}
                     >
                       {addPaymentLoading ? <CircularProgress size={14} color="inherit" /> : <AddIcon sx={{ fontSize: 18 }} />}
@@ -872,7 +883,7 @@ export const SaleSummaryPanel: React.FC<SaleSummaryPanelProps> = ({
               <span style={{ display: "block" }}>
                 <Button
                   fullWidth variant="contained" size="small"
-                  disabled={!canPayThisSale || fullPaymentLoading || isFullyPaid}
+                  disabled={!canPayThisSale || overInsuranceCap || fullPaymentLoading || isFullyPaid}
                   onClick={handleFullPayment}
                   sx={{
                     textTransform: "none", fontWeight: 700, fontSize: "0.8rem", py: 0.75,

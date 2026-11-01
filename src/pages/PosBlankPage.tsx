@@ -30,6 +30,8 @@ import saleService, {
   Sale,
   SaleItem,
   type Payment,
+  isOverInsuranceCap,
+  wouldExceedInsuranceCap,
 } from "@/services/saleService";
 import productService, { Product } from "@/services/productService";
 import { Client } from "@/services/clientService";
@@ -532,6 +534,10 @@ const PosBlankPage: React.FC = () => {
           Number(selectedSale.paid_amount ?? 0),
         );
     if (due <= 0) return;
+    if (isOverInsuranceCap(selectedSale)) {
+      toast.error(t("insuranceCapExceededToast"));
+      return;
+    }
     const amount = Number(newPaymentAmount);
     if (!Number.isFinite(amount) || amount <= 0) {
       toast.error(t("enterValidAmountToast"));
@@ -693,6 +699,10 @@ const PosBlankPage: React.FC = () => {
       toast.info(t("saleFullyPaidInfo"));
       return;
     }
+    if (isOverInsuranceCap(selectedSale)) {
+      toast.error(t("insuranceCapExceededToast"));
+      return;
+    }
     try {
       setFullPaymentLoading(true);
       const today = new Date().toISOString().slice(0, 10);
@@ -796,6 +806,11 @@ const PosBlankPage: React.FC = () => {
         : 1;
       const basePrice = Number(product.last_sale_price_per_sellable_unit ?? product.sale_price) || 0;
       const unitPrice = product.last_purchase_currency === "USD" ? basePrice * usdFactor : basePrice;
+      // Quick client-side check; the API enforces the same cap.
+      if (wouldExceedInsuranceCap(selectedSale, unitPrice)) {
+        toast.error(t("insuranceCapAddBlockedToast"));
+        return;
+      }
       try {
         setAddProductLoading(true);
         const res = await saleService.addSaleItem(selectedSale.id, {

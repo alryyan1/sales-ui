@@ -195,6 +195,21 @@
     "deleteError": "فشل حذف شركة التأمين",
     "deleteHasPatients": "لا يمكن حذف شركة التأمين لأنها مرتبطة بمرضى",
     "deleteConfirmTitle": "حذف شركة التأمين",
-    "deleteConfirmMessage": "هل أنت متأكد من حذف \"{{name}}\"؟"
+    "deleteConfirmMessage": "هل أنت متأكد من حذف \"{{name}}\"؟",
+    "invoiceCap": "السقف",
+    "invoiceCapHelp": "الحد الأقصى لإجمالي الفاتورة الأصلي (قبل نسبة التحمل) لكل مريض. اتركه فارغاً إذا لم يكن هناك سقف.",
+    "invoiceCapInvalid": "يجب أن يكون السقف رقماً موجباً",
+    "noCap": "بدون سقف",
+    "subCompanies": "الشركة الفرعية",
+    "subCompanyName": "اسم الشركة الفرعية",
+    "addSubCompany": "إضافة شركة فرعية",
+    "removeSubCompany": "إزالة",
+    "copay": "نسبة التحمل",
+    "copayFixed": "ثابتة",
+    "copayVariable": "متغيرة",
+    "copayFixedValue": "ثابتة {{percent}}%",
+    "copayFixedHelp": "تُطبَّق هذه النسبة تلقائياً عند تسجيل المريض ولا يمكن تعديلها في نقطة البيع.",
+    "copayVariableHelp": "يُدخل الكاشير نسبة التحمل لكل فاتورة في نقطة البيع.",
+    "copayPercentageInvalid": "أدخل نسبة تحمل بين 0 و 100"
   }
 }

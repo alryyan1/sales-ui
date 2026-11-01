@@ -115,6 +115,7 @@ export function PurchaseLedgerDialog({
     setValue,
     watch,
     reset,
+    setError,
     formState: { errors },
   } = useForm<PaymentFormValues>({
     resolver: zodResolver(paymentSchema),
@@ -159,6 +160,15 @@ export function PurchaseLedgerDialog({
 
   const onSubmit = async (values: PaymentFormValues) => {
     if (!purchase) return;
+    // The API enforces the same rule.
+    if (values.amount > balance + 1e-6) {
+      setError("amount", {
+        message: tLedger("amountExceedsBalance", {
+          amount: formatCurrency(Math.max(0, balance)),
+        }),
+      });
+      return;
+    }
     setIsSubmitting(true);
     try {
       await purchaseService.addPayment(purchase.id, {
@@ -174,7 +184,12 @@ export function PurchaseLedgerDialog({
       fetchPayments(purchase.id);
       onUpdate();
     } catch (error: any) {
-      toast.error(error.message || tLedger("paymentAddError"));
+      const amountError = purchaseService.getValidationErrors(error)?.amount?.[0];
+      if (amountError) {
+        setError("amount", { message: amountError });
+      } else {
+        toast.error(purchaseService.getErrorMessage(error, tLedger("paymentAddError")));
+      }
     } finally {
       setIsSubmitting(false);
     }
@@ -189,7 +204,7 @@ export function PurchaseLedgerDialog({
 
   return (
     <Dialog open={open} onOpenChange={(isOpen) => !isOpen && onClose()}>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="sm:max-w-5xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center text-xl gap-2 text-primary">
             <Wallet className="w-5 h-5" />
@@ -227,11 +242,12 @@ export function PurchaseLedgerDialog({
           <Table>
             <TableHeader className="bg-slate-50">
               <TableRow>
-                <TableHead>{tLedger("dateColumn")}</TableHead>
-                <TableHead>{tSuppliers("amount")}</TableHead>
-                <TableHead>{tLedger("methodColumn")}</TableHead>
-                <TableHead>{tSuppliers("referenceNumber")}</TableHead>
-                <TableHead>{tLedger("byColumn")}</TableHead>
+                {/* text-start overrides the base header's text-left so it lines up with the cells in RTL. */}
+                <TableHead className="text-start">{tLedger("dateColumn")}</TableHead>
+                <TableHead className="text-start">{tSuppliers("amount")}</TableHead>
+                <TableHead className="text-start">{tLedger("methodColumn")}</TableHead>
+                <TableHead className="text-start">{tSuppliers("referenceNumber")}</TableHead>
+                <TableHead className="text-start">{tLedger("byColumn")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>

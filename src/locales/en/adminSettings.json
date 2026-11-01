@@ -195,6 +195,21 @@
     "deleteError": "Failed to delete insurance company",
     "deleteHasPatients": "Cannot delete this insurance company because it has patients",
     "deleteConfirmTitle": "Delete insurance company",
-    "deleteConfirmMessage": "Are you sure you want to delete \"{{name}}\"?"
+    "deleteConfirmMessage": "Are you sure you want to delete \"{{name}}\"?",
+    "invoiceCap": "Cap",
+    "invoiceCapHelp": "Maximum original invoice total (before co-pay) per patient. Leave empty for no cap.",
+    "invoiceCapInvalid": "Cap must be a non-negative number",
+    "noCap": "No cap",
+    "subCompanies": "Sub-company",
+    "subCompanyName": "Sub-company name",
+    "addSubCompany": "Add sub-company",
+    "removeSubCompany": "Remove",
+    "copay": "Co-pay",
+    "copayFixed": "Fixed",
+    "copayVariable": "Variable",
+    "copayFixedValue": "Fixed {{percent}}%",
+    "copayFixedHelp": "Applied automatically when a patient is registered and can't be changed at the POS.",
+    "copayVariableHelp": "The cashier enters the co-pay per invoice at the POS.",
+    "copayPercentageInvalid": "Enter a co-pay between 0 and 100"
   }
 }

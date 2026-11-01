@@ -102,14 +102,15 @@ const userService = {
   },
 
   /**
-   * Update an existing user (name, email, roles). Requires admin privileges.
+   * Update an existing user (name, username, roles). Requires admin privileges.
+   * The password is only changed when a non-empty one is passed.
    */
   updateUser: async (
     id: number,
     userData: Partial<UserFormData>
   ): Promise<User> => {
-    // Remove password fields if they accidentally got included for update
-    const { password, password_confirmation, ...updateData } = userData;
+    const { password, password_confirmation, ...rest } = userData;
+    const updateData = password ? { ...rest, password, password_confirmation } : rest;
     try {
       // Assumes API returns { user: User }
       const response = await apiClient.put<{ user: User }>(
