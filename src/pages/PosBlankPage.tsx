@@ -1042,7 +1042,8 @@ const PosBlankPage: React.FC = () => {
         const res = await apiClient.get(endpoint, {
           params: { per_page: 100 },
         });
-        setExpiryItems(res.data.data || []);
+        // Batch-level items + products whose expiry date is set on the product itself
+        setExpiryItems([...(res.data.data || []), ...(res.data.product_items || [])]);
       } catch (err) {
         console.error("Failed to fetch expiry products:", err);
         toast.error(t("failedToLoadProducts"));

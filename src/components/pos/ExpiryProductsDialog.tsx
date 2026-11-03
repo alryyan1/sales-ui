@@ -25,7 +25,9 @@ import { X, Plus, Trash2 } from "lucide-react";
 import { formatDate } from "@/constants";
 
 interface PurchaseItem {
-  id: number;
+  id: number | string;
+  // "product" = expiry set on the product itself (no purchase batch to move)
+  source?: "product";
   product_id: number;
   product_name?: string;
   product_sku?: string;
@@ -207,12 +209,12 @@ const ExpiryProductsDialog: React.FC<ExpiryProductsDialogProps> = ({
                       <TableCell align="center">
                         {getExpiryColor(item.expiry_date) === "error" &&
                         isExpired(item.expiry_date) ? (
-                          onMoveProduct ? (
+                          onMoveProduct && item.source !== "product" ? (
                             <Tooltip title={tExpiry("moveProductTooltip")}>
                               <IconButton
                                 size="small"
                                 color="error"
-                                onClick={() => onMoveProduct(item.id)}
+                                onClick={() => onMoveProduct(item.id as number)}
                               >
                                 <Trash2 size={18} />
                               </IconButton>

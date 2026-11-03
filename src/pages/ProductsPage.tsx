@@ -245,6 +245,7 @@ const ProductsPage: React.FC = () => {
 
   // Total product count from paginated response
   const totalProducts = data?.pages?.[0]?.meta?.total ?? 0;
+  const priceTotals = data?.pages?.[0]?.totals;
 
   // Show loading when fetching initial data or refetching (e.g. warehouse/filter change)
   const isLoadingData = isLoading || (isFetching && !isFetchingNextPage);
@@ -916,6 +917,7 @@ ${t("copyLabelPrice")} ${product.last_sale_price_per_sellable_unit ? formatCurre
               sellableUnits={sellableUnits}
               onProductCreate={handleProductCreate}
               visibleColumns={visibleColumns}
+              totals={priceTotals}
               // Sorting Props
               sortBy={sortBy}
               sortDirection={sortDirection}

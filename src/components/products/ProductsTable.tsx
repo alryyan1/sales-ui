@@ -12,6 +12,7 @@ import {
   TableBody,
   TableCell,
   TableContainer,
+  TableFooter,
   TableHead,
   TableRow,
   Box,
@@ -92,6 +93,8 @@ interface ProductsTableProps {
     stock?: boolean; cost?: boolean; sale_price?: boolean; expire_date?: boolean;
     description?: boolean;
   };
+  // Totals across all filtered products (from API)
+  totals?: { cost_price: number; sale_price: number };
   // Sorting Props
   sortBy?: string;
   sortDirection?: "asc" | "desc";
@@ -882,6 +885,7 @@ export const ProductsTable: React.FC<ProductsTableProps> = ({
   hasNextPage,
   isFetchingNextPage,
   visibleColumns: vc = {},
+  totals,
   sortBy,
   sortDirection,
   onSort,
@@ -1269,6 +1273,44 @@ export const ProductsTable: React.FC<ProductsTableProps> = ({
                 </TableRow>
               )}
             </TableBody>
+            {totals && products.length > 0 && (vis.cost !== false || vis.sale_price !== false) && (
+              <TableFooter>
+                <TableRow
+                  sx={{
+                    "& td": {
+                      position: "sticky",
+                      bottom: 0,
+                      bgcolor: "background.paper",
+                      borderTop: 2,
+                      borderColor: "divider",
+                      fontWeight: 700,
+                      fontSize: "0.95rem",
+                      color: "text.primary",
+                    },
+                  }}
+                >
+                  <TableCell
+                    align="center"
+                    colSpan={
+                      2 +
+                      (["sku", "name", "description", "scientific_name", "category", "sellable_unit", "stocking_unit", "units_per_stocking", "stock"] as const)
+                        .filter((key) => vis[key] !== false).length
+                    }
+                  >
+                    {t("totalLabel", "الإجمالي")}
+                  </TableCell>
+                  {vis.cost !== false && (
+                    <TableCell align="center">{formatNumber(totals.cost_price)}</TableCell>
+                  )}
+                  {vis.sale_price !== false && (
+                    <TableCell align="center">{formatNumber(totals.sale_price)}</TableCell>
+                  )}
+                  <TableCell
+                    colSpan={(vis.expire_date !== false ? 1 : 0) + (usdConversionEnabled ? 1 : 0) + 1}
+                  />
+                </TableRow>
+              </TableFooter>
+            )}
           </Table>
         </TableContainer>
       </Paper>

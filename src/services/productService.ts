@@ -122,6 +122,11 @@ export interface ApiPaginatedResponse<T> {
     to: number;
     total: number;
   };
+  // Totals across all filtered products (products index only)
+  totals?: {
+    cost_price: number;
+    sale_price: number;
+  };
 }
 
 // --- Service Object ---
