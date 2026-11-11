@@ -15,6 +15,7 @@ interface UseProductsParams {
   lowStockOnly?: boolean;
   outOfStockOnly?: boolean;
   warehouseId?: number;
+  expiredOnly?: boolean;
 }
 
 export function useProducts({
@@ -28,6 +29,7 @@ export function useProducts({
   lowStockOnly,
   outOfStockOnly,
   warehouseId,
+  expiredOnly,
 }: UseProductsParams = {}) {
   return useInfiniteQuery<ApiPaginatedResponse<Product>>({
     queryKey: [
@@ -42,6 +44,7 @@ export function useProducts({
       lowStockOnly,
       outOfStockOnly,
       warehouseId,
+      expiredOnly,
     ],
     queryFn: ({ pageParam }) =>
       productService.getProducts(
@@ -55,6 +58,7 @@ export function useProducts({
         lowStockOnly,
         outOfStockOnly,
         warehouseId,
+        expiredOnly,
       ),
     initialPageParam: 1,
     getNextPageParam: (lastPage) => {

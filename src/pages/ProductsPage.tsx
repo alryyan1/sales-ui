@@ -65,6 +65,7 @@ import packageService, { Package } from "../services/packageService";
 import { toast } from "sonner";
 import { Button } from "@mui/material";
 import { useAuthorization } from "@/hooks/useAuthorization";
+import { useSettings } from "@/context/SettingsContext";
 
 // Product type is now used directly from productService
 
@@ -88,6 +89,11 @@ const ProductsPage: React.FC = () => {
   const [selectedWarehouse, setSelectedWarehouse] = useState<number | "">("");
   const [showOnlyInStock, setShowOnlyInStock] = useState(false);
   const [showLowStockOnly, setShowLowStockOnly] = useState(false);
+  const [showExpiredOnly, setShowExpiredOnly] = useState(false);
+  // Master "hide expiry date" setting hides the expired filter system-wide
+  const { getSetting } = useSettings();
+  const hideExpiryDate = Boolean(getSetting("hide_expiry_date", false));
+  const expiredOnly = showExpiredOnly && !hideExpiryDate;
   const [sortBy, setSortBy] = useState<string>("id");
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">("desc");
   const [sortingLoading, setSortingLoading] = useState(false);
@@ -238,6 +244,7 @@ const ProductsPage: React.FC = () => {
     inStockOnly: showOnlyInStock,
     lowStockOnly: showLowStockOnly,
     warehouseId: selectedWarehouse ? (selectedWarehouse as number) : undefined,
+    expiredOnly,
   });
 
   // Flatten pages into a single array of products
@@ -524,12 +531,13 @@ ${t("copyLabelPrice")} ${product.last_sale_price_per_sellable_unit ? formatCurre
 
   const handlePrintProducts = async () => {
     try {
-      // Pass current filters to the PDF export
+      // Pass the same filters the products table is using
       const filters = {
         search: debouncedSearchTerm,
         category_id: selectedCategory,
-        // in_stock_only: showOnlyInStock, // User requested to show all products in export
-        // low_stock_only: showLowStockOnly, // Fixed: showLowStockOnly was undefined
+        in_stock_only: showOnlyInStock,
+        expired_only: expiredOnly,
+        warehouse_id: selectedWarehouse ? Number(selectedWarehouse) : null,
       };
 
       await exportService.exportProductsPdf(filters);
@@ -891,6 +899,24 @@ ${t("copyLabelPrice")} ${product.last_sale_price_per_sellable_unit ? formatCurre
                 label={t("showLowQuantities")}
               />
             </Box>
+
+            {/* Expired Products Toggle (hidden when expiry dates are disabled system-wide) */}
+            {!hideExpiryDate && (
+              <Box
+                sx={{ flex: { md: 1 }, display: "flex", alignItems: "center" }}
+              >
+                <FormControlLabel
+                  control={
+                    <Switch
+                      checked={showExpiredOnly}
+                      onChange={() => setShowExpiredOnly(!showExpiredOnly)}
+                      color="error"
+                    />
+                  }
+                  label={t("showExpiredOnly")}
+                />
+              </Box>
+            )}
           </Box>
         </Box>
         {/* Loading / Error States - Only show error here as loading is handled by skeleton table */}

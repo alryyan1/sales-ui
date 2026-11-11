@@ -7,6 +7,8 @@ export interface ExportFilters {
   in_stock_only?: boolean;
   low_stock_only?: boolean;
   out_of_stock_only?: boolean;
+  expired_only?: boolean;
+  warehouse_id?: number | null;
 }
 
 export interface PurchaseExportFilters {
@@ -47,6 +49,14 @@ const exportService = {
 
       if (filters.out_of_stock_only) {
         params.append('out_of_stock_only', '1');
+      }
+
+      if (filters.expired_only) {
+        params.append('expired_only', '1');
+      }
+
+      if (filters.warehouse_id) {
+        params.append('warehouse_id', filters.warehouse_id.toString());
       }
 
       // Create the URL for the web PDF endpoint (not API)

@@ -157,6 +157,7 @@
     "filterByWarehouse": "تصفية حسب المخزن",
     "allWarehouses": "كل المخازن",
     "showLowQuantities": "عرض الكميات المنخفضه",
+    "showExpiredOnly": "المنتجات منتهية الصلاحية",
     "itemsInPackage": "المنتجات ({{count}}):",
     "andOthers": "... وغيرهم",
     "noPackagesYet": "لا توجد مجموعات حالياً. انقر على الزر أدناه لإضافة واحدة.",

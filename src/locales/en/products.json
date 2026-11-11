@@ -156,6 +156,7 @@
     "filterByWarehouse": "Filter by Warehouse",
     "allWarehouses": "All Warehouses",
     "showLowQuantities": "Show Low Quantities",
+    "showExpiredOnly": "Expired Products",
     "itemsInPackage": "Products ({{count}}):",
     "andOthers": "... and others",
     "noPackagesYet": "No packages yet. Click the button below to add one.",

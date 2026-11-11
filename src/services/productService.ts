@@ -153,6 +153,7 @@ const productService = {
     lowStockOnly?: boolean,
     outOfStockOnly?: boolean,
     warehouseId?: number,
+    expiredOnly?: boolean,
   ): Promise<ApiPaginatedResponse<Product>> => {
     try {
       const params = new URLSearchParams();
@@ -166,6 +167,7 @@ const productService = {
       if (lowStockOnly) params.append("low_stock_only", "1");
       if (outOfStockOnly) params.append("out_of_stock_only", "1");
       if (warehouseId) params.append("warehouse_id", warehouseId.toString());
+      if (expiredOnly) params.append("expired_only", "1");
 
       const response = await apiClient.get<ApiPaginatedResponse<Product>>(
         `/products?${params.toString()}`,
