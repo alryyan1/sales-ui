@@ -17,12 +17,21 @@ export interface SimpleSaleReturnItemInput {
   price: number;
 }
 
+export interface ReturnedPaymentSplit {
+  method: PaymentMethod | string;
+  amount: number;
+}
+
 export interface CreateSaleReturnData {
   sale_id: number;
   phone_number?: string | null;
   reason?: string | null;
   shift_id?: number | null;
   returned_payment_method: PaymentMethod;
+  /** Optional split refund across several methods; amounts must sum to the return total. */
+  returned_payments?: ReturnedPaymentSplit[] | null;
+  /** Optional Bankak transaction number (رقم العملية). */
+  reference_number?: string | null;
   items: SimpleSaleReturnItemInput[];
 }
 
@@ -42,11 +51,36 @@ export interface SaleReturn {
   shift_id: number | null;
   reason: string | null;
   returned_payment_method: string;
+  returned_payments?: ReturnedPaymentSplit[] | null;
+  reference_number?: string | null;
   created_at: string;
   updated_at?: string;
   user?: Pick<User, "id" | "name">;
   sale?: { id: number; number?: number; sale_date?: string };
   items?: SaleReturnItem[];
+}
+
+/** Total refund value of a return (sum of item quantity × price). */
+export function getSaleReturnTotal(r: SaleReturn): number {
+  return (
+    r.items?.reduce((acc, item) => acc + Number(item.price) * Number(item.quantity), 0) ?? 0
+  );
+}
+
+/**
+ * Refund amount per payment method. Uses the split in `returned_payments` when present,
+ * otherwise the whole total goes to `returned_payment_method`. Mirrors SaleReturn::paymentBreakdown().
+ */
+export function getSaleReturnPaymentBreakdown(r: SaleReturn): Record<string, number> {
+  if (Array.isArray(r.returned_payments) && r.returned_payments.length > 0) {
+    const result: Record<string, number> = {};
+    for (const split of r.returned_payments) {
+      const method = (split.method || "cash").toLowerCase();
+      result[method] = (result[method] ?? 0) + Number(split.amount || 0);
+    }
+    return result;
+  }
+  return { [(r.returned_payment_method || "cash").toLowerCase()]: getSaleReturnTotal(r) };
 }
 
 const saleReturnService = {

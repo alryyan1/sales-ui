@@ -29,6 +29,7 @@ import { useFormatCurrency } from "@/hooks/useFormatCurrency";
 
 import type { Payment } from "@/services/saleService";
 import { DEFAULT_PAYMENT_METHOD } from "@/lib/pos";
+import { roundMoney } from "@/lib/posCart";
 import { parseActivePaymentMethods, resolveDefaultActiveMethod } from "@/lib/paymentMethods";
 
 type DraftLine = { id: string; method: Payment["method"]; amount: string };
@@ -84,7 +85,7 @@ export function PaymentDialog({
   const { t } = useTranslation("pos");
   const { t: tCommon } = useTranslation("common");
   const { t: tPayment } = useTranslation("paymentDialog");
-  const due = Math.max(0, total);
+  const due = roundMoney(Math.max(0, total));
 
   const METHOD_LABELS: Record<Payment["method"], string> = {
     cash: tPayment("methodCash"),

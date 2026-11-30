@@ -63,6 +63,13 @@ interface SalesReturnDialogProps {
   shiftId: number | null;
 }
 
+interface SplitRow {
+  method: PaymentMethod;
+  amount: string;
+}
+
+const round2 = (n: number): number => Math.round(n * 100) / 100;
+
 interface ReturnRow {
   product_id: number;
   maxQty: number;
@@ -103,6 +110,9 @@ export const SalesReturnDialog: React.FC<SalesReturnDialogProps> = ({
   const [phoneNumber, setPhoneNumber] = useState("");
   const [reason, setReason] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("cash");
+  const [referenceNumber, setReferenceNumber] = useState("");
+  const [splitEnabled, setSplitEnabled] = useState(false);
+  const [splits, setSplits] = useState<SplitRow[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [pastSalesDialogOpen, setPastSalesDialogOpen] = useState(false);
 
@@ -122,6 +132,9 @@ export const SalesReturnDialog: React.FC<SalesReturnDialogProps> = ({
       setPhoneNumber("");
       setReason("");
       setPaymentMethod(resolveDefaultActiveMethod(activePaymentMethods, "cash"));
+      setSplitEnabled(false);
+      setSplits([]);
+      setReferenceNumber("");
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
@@ -238,12 +251,97 @@ export const SalesReturnDialog: React.FC<SalesReturnDialogProps> = ({
     [selectedList],
   );
 
+  // --- Split refund (e.g. part cash, part bankak) ---
+  const splitsSum = useMemo(
+    () => round2(splits.reduce((sum, s) => sum + (Number(s.amount) || 0), 0)),
+    [splits],
+  );
+  const splitRemaining = round2(totalRefund - splitsSum);
+  const splitValid =
+    !splitEnabled ||
+    (splits.length > 0 &&
+      Math.abs(splitRemaining) <= 0.01 &&
+      splits.every((s) => (Number(s.amount) || 0) >= 0) &&
+      new Set(splits.map((s) => s.method)).size === splits.length);
+
+  /** Keeps the last row equal to whatever is left of the total. */
+  const fillLastWithRemainder = (rowsIn: SplitRow[], total: number): SplitRow[] => {
+    if (rowsIn.length < 2) {
+      return rowsIn.map((r) => ({ ...r, amount: String(round2(total)) }));
+    }
+    const othersSum = rowsIn
+      .slice(0, -1)
+      .reduce((sum, r) => sum + (Number(r.amount) || 0), 0);
+    const last = rowsIn[rowsIn.length - 1];
+    return [
+      ...rowsIn.slice(0, -1),
+      { ...last, amount: String(Math.max(0, round2(total - othersSum))) },
+    ];
+  };
+
+  const enableSplit = (): void => {
+    const second = activePaymentMethods.find((m) => m !== paymentMethod);
+    const initial: SplitRow[] = [{ method: paymentMethod, amount: String(round2(totalRefund)) }];
+    if (second) {
+      initial.push({ method: second, amount: "0" });
+    }
+    setSplits(initial);
+    setSplitEnabled(true);
+  };
+
+  const disableSplit = (): void => {
+    setSplitEnabled(false);
+    setSplits([]);
+  };
+
+  const updateSplit = (index: number, patch: Partial<SplitRow>): void => {
+    setSplits((prev) => {
+      const next = prev.map((r, i) => (i === index ? { ...r, ...patch } : r));
+      // Editing an amount other than the last one auto-balances the last row.
+      return patch.amount !== undefined && index < next.length - 1
+        ? fillLastWithRemainder(next, totalRefund)
+        : next;
+    });
+  };
+
+  const addSplit = (): void => {
+    const used = new Set(splits.map((s) => s.method));
+    const nextMethod = activePaymentMethods.find((m) => !used.has(m));
+    if (!nextMethod) {
+      return;
+    }
+    setSplits((prev) =>
+      fillLastWithRemainder([...prev, { method: nextMethod, amount: "0" }], totalRefund),
+    );
+  };
+
+  const removeSplit = (index: number): void => {
+    setSplits((prev) => {
+      const next = prev.filter((_, i) => i !== index);
+      return fillLastWithRemainder(next, totalRefund);
+    });
+  };
+
+  // Re-balance when the refund total changes (items/quantities edited) while splitting.
+  useEffect(() => {
+    if (splitEnabled) {
+      setSplits((prev) => fillLastWithRemainder(prev, totalRefund));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [totalRefund]);
+
+  // Show the optional transaction-number field whenever any part of the refund goes through Bankak.
+  const usesBankak = splitEnabled
+    ? splits.some((s) => s.method === "bankak")
+    : paymentMethod === "bankak";
+
   const canSubmit =
     !submitting &&
     !!fetchedSale &&
     selectedList.length > 0 &&
     phoneNumber.trim() !== "" &&
-    reason.trim() !== "";
+    reason.trim() !== "" &&
+    splitValid;
 
   const handleSubmit = async (): Promise<void> => {
     if (!fetchedSale) {
@@ -263,6 +361,25 @@ export const SalesReturnDialog: React.FC<SalesReturnDialogProps> = ({
       return;
     }
 
+    if (splitEnabled && !splitValid) {
+      toast.error(
+        new Set(splits.map((s) => s.method)).size !== splits.length
+          ? "لا يمكن تكرار نفس طريقة الدفع في التجزئة"
+          : "مجموع مبالغ طرق الدفع يجب أن يساوي إجمالي المبلغ المسترد",
+      );
+      return;
+    }
+
+    const activeSplits = splitEnabled
+      ? splits
+          .map((s) => ({ method: s.method, amount: round2(Number(s.amount) || 0) }))
+          .filter((s) => s.amount > 0)
+      : [];
+    const primaryMethod =
+      activeSplits.length > 0
+        ? [...activeSplits].sort((a, b) => b.amount - a.amount)[0].method
+        : paymentMethod;
+
     const items: SimpleSaleReturnItemInput[] = selectedList.map((r) => ({
       product_id: r.product_id,
       quantity: r.returnQuantity,
@@ -273,7 +390,9 @@ export const SalesReturnDialog: React.FC<SalesReturnDialogProps> = ({
       phone_number: phoneNumber.trim() || null,
       reason: reason.trim() || null,
       shift_id: shiftId ?? undefined,
-      returned_payment_method: paymentMethod,
+      returned_payment_method: primaryMethod,
+      returned_payments: activeSplits.length > 1 ? activeSplits : null,
+      reference_number: usesBankak ? referenceNumber.trim() || null : null,
       items,
     };
     try {
@@ -671,7 +790,7 @@ export const SalesReturnDialog: React.FC<SalesReturnDialogProps> = ({
                       ),
                     }}
                   />
-                  <FormControl size="small" sx={{ flex: 1 }} required>
+                  <FormControl size="small" sx={{ flex: 1 }} required disabled={splitEnabled}>
                     <InputLabel>طريقة رد المبلغ</InputLabel>
                     <Select
                       value={paymentMethod}
@@ -712,6 +831,145 @@ export const SalesReturnDialog: React.FC<SalesReturnDialogProps> = ({
                     </Select>
                   </FormControl>
                 </Stack>
+
+                {/* Split refund across several payment methods */}
+                {activePaymentMethods.length > 1 && (
+                  <Box
+                    sx={{
+                      mt: 1.5,
+                      bgcolor: "background.paper",
+                      p: 2,
+                      borderRadius: 1.5,
+                      border: 1,
+                      borderColor: splitEnabled && !splitValid ? "error.main" : "divider",
+                    }}
+                  >
+                    <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                      <Checkbox
+                        size="small"
+                        checked={splitEnabled}
+                        onChange={(e) => (e.target.checked ? enableSplit() : disableSplit())}
+                        sx={{ p: 0.5 }}
+                      />
+                      <Typography
+                        variant="body2"
+                        fontWeight={600}
+                        sx={{ cursor: "pointer", flex: 1 }}
+                        onClick={() => (splitEnabled ? disableSplit() : enableSplit())}
+                      >
+                        تجزئة المبلغ على أكثر من طريقة دفع
+                      </Typography>
+                      {splitEnabled && (
+                        <Typography
+                          variant="caption"
+                          fontWeight={700}
+                          color={Math.abs(splitRemaining) <= 0.01 ? "success.main" : "error.main"}
+                          dir="rtl"
+                        >
+                          {Math.abs(splitRemaining) <= 0.01
+                            ? "المبالغ مطابقة للإجمالي"
+                            : splitRemaining > 0
+                              ? `متبقي: ${formatNumber(splitRemaining, 2)}`
+                              : `زيادة: ${formatNumber(-splitRemaining, 2)}`}
+                        </Typography>
+                      )}
+                    </Box>
+
+                    {splitEnabled && (
+                      <Stack spacing={1} sx={{ mt: 1.5 }}>
+                        {splits.map((split, index) => {
+                          const usedByOthers = new Set(
+                            splits.filter((_, i) => i !== index).map((s) => s.method),
+                          );
+                          return (
+                            <Stack key={index} direction="row" spacing={1} alignItems="center">
+                              <FormControl size="small" sx={{ flex: 1 }}>
+                                <InputLabel>طريقة الدفع</InputLabel>
+                                <Select
+                                  value={split.method}
+                                  label="طريقة الدفع"
+                                  onChange={(e) =>
+                                    updateSplit(index, { method: e.target.value as PaymentMethod })
+                                  }
+                                >
+                                  {paymentMethodOptions.map((opt) => (
+                                    <MenuItem
+                                      key={opt.value}
+                                      value={opt.value}
+                                      disabled={usedByOthers.has(opt.value)}
+                                    >
+                                      {opt.label}
+                                    </MenuItem>
+                                  ))}
+                                </Select>
+                              </FormControl>
+                              <TextField
+                                size="small"
+                                type="number"
+                                label="المبلغ"
+                                value={split.amount}
+                                onChange={(e) => updateSplit(index, { amount: e.target.value })}
+                                onFocus={(e) => e.target.select()}
+                                inputProps={{ min: 0, step: "0.01", dir: "ltr" }}
+                                sx={{ flex: 1 }}
+                              />
+                              <IconButton
+                                size="small"
+                                color="error"
+                                disabled={splits.length <= 1}
+                                onClick={() => removeSplit(index)}
+                              >
+                                <X size={15} />
+                              </IconButton>
+                            </Stack>
+                          );
+                        })}
+                        {splits.length < activePaymentMethods.length && (
+                          <Box>
+                            <Button
+                              size="small"
+                              onClick={addSplit}
+                              startIcon={<Plus size={14} />}
+                              sx={{ textTransform: "none", "& .MuiButton-startIcon": { ml: "4px" } }}
+                            >
+                              إضافة طريقة دفع
+                            </Button>
+                          </Box>
+                        )}
+                      </Stack>
+                    )}
+                  </Box>
+                )}
+
+                {usesBankak && (
+                  <Box
+                    sx={{
+                      mt: 1.5,
+                      bgcolor: "background.paper",
+                      p: 2,
+                      borderRadius: 1.5,
+                      border: 1,
+                      borderColor: "divider",
+                    }}
+                  >
+                    <TextField
+                      size="small"
+                      fullWidth
+                      label="رقم العملية (بنكك) — اختياري"
+                      value={referenceNumber}
+                      onChange={(e) => setReferenceNumber(e.target.value)}
+                      placeholder="رقم عملية التحويل"
+                      inputProps={{ maxLength: 100, dir: "ltr" }}
+                      InputProps={{
+                        startAdornment: (
+                          <InputAdornment position="start">
+                            <Receipt size={14} />
+                          </InputAdornment>
+                        ),
+                      }}
+                    />
+                  </Box>
+                )}
               </Box>
             </>
           )}
@@ -768,7 +1026,9 @@ export const SalesReturnDialog: React.FC<SalesReturnDialogProps> = ({
             <Tooltip
               title={
                 !canSubmit && !submitting
-                  ? "اختر صنفاً وأدخل رقم الهاتف وسبب الإرجاع"
+                  ? !splitValid
+                    ? "مجموع مبالغ طرق الدفع يجب أن يساوي إجمالي المبلغ المسترد"
+                    : "اختر صنفاً وأدخل رقم الهاتف وسبب الإرجاع"
                   : ""
               }
             >

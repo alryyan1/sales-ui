@@ -27,6 +27,7 @@ export interface ShiftStats {
     bankak: number;
     fawry: number;
     ocash: number;
+    card?: number;
     total: number;
   };
   expenses: {
@@ -34,6 +35,7 @@ export interface ShiftStats {
     bankak: number;
     fawry: number;
     ocash: number;
+    card?: number;
     total: number;
   };
   returns: {
@@ -41,6 +43,7 @@ export interface ShiftStats {
     bankak: number;
     fawry: number;
     ocash: number;
+    card?: number;
     total: number;
   };
   net: {
@@ -48,6 +51,7 @@ export interface ShiftStats {
     bankak: number;
     fawry: number;
     ocash: number;
+    card?: number;
     total: number;
   };
 }
@@ -73,18 +77,21 @@ export const ShiftFinancialTable: React.FC<ShiftFinancialTableProps> = ({
   const activePaymentMethods = parseActivePaymentMethods(
     getSetting("pos_active_payment_methods"),
   );
-  // The backend folds bank_transfer/card payments into the "bankak" bucket,
-  // so that column stays visible when any of those methods is active.
-  const showMethodColumn = (method: "cash" | "bankak" | "fawry" | "ocash") =>
+  // The backend folds bank_transfer payments into the "bankak" bucket, so that
+  // column stays visible when either is active. Card has its own bucket.
+  const showMethodColumn = (
+    method: "cash" | "bankak" | "fawry" | "ocash" | "card",
+  ) =>
     method === "bankak"
       ? activePaymentMethods.some((m) =>
-          ["bankak", "bank_transfer", "card"].includes(m),
+          ["bankak", "bank_transfer"].includes(m),
         )
       : activePaymentMethods.includes(method);
   const paymentColumns = (
     [
       { key: "cash", label: tPos("paymentMethodCash") },
       { key: "bankak", label: tPos("paymentMethodBankElectronic") },
+      { key: "card", label: tPos("card") },
       { key: "fawry", label: tPos("paymentMethodFawry") },
       { key: "ocash", label: tPos("paymentMethodOcash") },
     ] as const

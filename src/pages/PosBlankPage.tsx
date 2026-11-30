@@ -39,6 +39,7 @@ import { useClients } from "@/hooks/useClients";
 import reportService from "@/services/reportService";
 import { formatNumber } from "@/constants";
 import { getRealtimeSocket } from "@/lib/realtimeSocket";
+import { roundMoney } from "@/lib/posCart";
 import { SaleItemsTable } from "@/components/sales/SaleItemsTable";
 import { PosSalesColumn } from "@/components/sales/PosSalesColumn";
 
@@ -261,7 +262,7 @@ const PosBlankPage: React.FC = () => {
           Number(selectedSale.total_amount ?? 0) -
           Number(selectedSale.paid_amount ?? 0),
         );
-    setNewPaymentAmount(due > 0 ? String(due) : "");
+    setNewPaymentAmount(due > 0 ? String(roundMoney(due)) : "");
   }, [selectedSale]);
 
   const fetchCurrentShift = useCallback(async () => {

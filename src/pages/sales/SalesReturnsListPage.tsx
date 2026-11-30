@@ -32,7 +32,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 
-import saleReturnService, { SaleReturn } from "@/services/saleReturnService";
+import saleReturnService, { SaleReturn, getSaleReturnPaymentBreakdown } from "@/services/saleReturnService";
 import apiClient from "@/lib/axios";
 import { useShifts } from "@/hooks/useShifts";
 import { useFormatCurrency } from "@/hooks/useFormatCurrency";
@@ -211,7 +211,19 @@ const SalesReturnsListPage: React.FC = () => {
       key: "method",
       align: "center",
       width: 130,
-      render: (method: string) => {
+      render: (method: string, r) => {
+        const breakdown = getSaleReturnPaymentBreakdown(r);
+        if (Object.keys(breakdown).length > 1) {
+          return (
+            <Space size={2} direction="vertical">
+              {Object.entries(breakdown).map(([m, amount]) => (
+                <Tag key={m} color={METHOD_COLORS[m] ?? "default"} style={{ marginInlineEnd: 0 }}>
+                  {METHOD_LABELS[m] ?? m}: {formatCurrency(amount)}
+                </Tag>
+              ))}
+            </Space>
+          );
+        }
         const key = method ?? "";
         return (
           <Tag color={METHOD_COLORS[key] ?? "default"}>
@@ -219,6 +231,21 @@ const SalesReturnsListPage: React.FC = () => {
           </Tag>
         );
       },
+    },
+    {
+      title: t("referenceNumberColumn"),
+      dataIndex: "reference_number",
+      key: "reference_number",
+      align: "center",
+      width: 140,
+      render: (ref: string | null) =>
+        ref ? (
+          <Text copyable={{ text: ref }}>
+            <span dir="ltr">{ref}</span>
+          </Text>
+        ) : (
+          "—"
+        ),
     },
     {
       title: t("itemsColumnShort"),

@@ -10,7 +10,11 @@ import {
   Typography,
 } from "@mui/material";
 import { eachDayOfInterval, parseISO, format } from "date-fns";
-import type { SaleReturn } from "@/services/saleReturnService";
+import {
+  getSaleReturnPaymentBreakdown,
+  getSaleReturnTotal,
+  type SaleReturn,
+} from "@/services/saleReturnService";
 import { formatNumber } from "@/constants";
 
 interface SaleReturnsMonthlyTabProps {
@@ -64,23 +68,18 @@ const SaleReturnsMonthlyTab: React.FC<SaleReturnsMonthlyTabProps> = ({
     let totalOcash = 0;
 
     for (const r of dayReturns) {
-      const itemsTotal =
-        r.items?.reduce(
-          (acc, item) => acc + Number(item.price) * Number(item.quantity),
-          0,
-        ) ?? 0;
+      totalAmount += getSaleReturnTotal(r);
 
-      totalAmount += itemsTotal;
-
-      const method = (r.returned_payment_method || "").toLowerCase();
-      if (method === "cash") {
-        totalCash += itemsTotal;
-      } else if (method === "bankak") {
-        totalBankak += itemsTotal;
-      } else if (method === "fawry") {
-        totalFawry += itemsTotal;
-      } else if (method === "ocash") {
-        totalOcash += itemsTotal;
+      for (const [method, amount] of Object.entries(getSaleReturnPaymentBreakdown(r))) {
+        if (method === "cash") {
+          totalCash += amount;
+        } else if (method === "bankak") {
+          totalBankak += amount;
+        } else if (method === "fawry") {
+          totalFawry += amount;
+        } else if (method === "ocash") {
+          totalOcash += amount;
+        }
       }
     }
 

@@ -202,6 +202,7 @@
       "shiftColumn": "الوردية",
       "reasonColumn": "السبب",
       "returnMethodColumn": "طريقة المردود",
+      "referenceNumberColumn": "رقم العملية",
       "itemsColumnShort": "الأصناف",
       "pageOfTotalShort": "صفحة {{page}} من {{total}}",
 

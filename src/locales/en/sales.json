@@ -218,6 +218,7 @@
       "shiftColumn": "Shift",
       "reasonColumn": "Reason",
       "returnMethodColumn": "Return Method",
+      "referenceNumberColumn": "Transaction No.",
       "itemsColumnShort": "Items",
       "pageOfTotalShort": "Page {{page}} of {{total}}",
 

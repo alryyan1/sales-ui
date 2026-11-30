@@ -1,7 +1,10 @@
 // src/components/reports/sales/SaleReturnsPaymentsBreakdownTab.tsx
 import React from "react";
 import { Box, Stack, Typography, Card, CardContent } from "@mui/material";
-import type { SaleReturn } from "@/services/saleReturnService";
+import {
+  getSaleReturnPaymentBreakdown,
+  type SaleReturn,
+} from "@/services/saleReturnService";
 import { formatNumber } from "@/constants";
 
 interface SaleReturnsPaymentsBreakdownTabProps {
@@ -18,23 +21,18 @@ const SaleReturnsPaymentsBreakdownTab: React.FC<
   let totalOther = 0;
 
   for (const r of returns) {
-    const itemsTotal =
-      r.items?.reduce(
-        (acc, item) => acc + Number(item.price) * Number(item.quantity),
-        0,
-      ) ?? 0;
-
-    const method = (r.returned_payment_method || "").toLowerCase();
-    if (method === "cash") {
-      totalCash += itemsTotal;
-    } else if (method === "bankak") {
-      totalBankak += itemsTotal;
-    } else if (method === "fawry") {
-      totalFawry += itemsTotal;
-    } else if (method === "ocash") {
-      totalOcash += itemsTotal;
-    } else {
-      totalOther += itemsTotal;
+    for (const [method, amount] of Object.entries(getSaleReturnPaymentBreakdown(r))) {
+      if (method === "cash") {
+        totalCash += amount;
+      } else if (method === "bankak") {
+        totalBankak += amount;
+      } else if (method === "fawry") {
+        totalFawry += amount;
+      } else if (method === "ocash") {
+        totalOcash += amount;
+      } else {
+        totalOther += amount;
+      }
     }
   }
 

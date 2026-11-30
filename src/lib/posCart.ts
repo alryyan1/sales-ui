@@ -47,16 +47,26 @@ export function createDraftTicket(label: number): DraftTicket {
   };
 }
 
+/**
+ * Strips floating-point noise (e.g. 4.4990000000000006) by rounding to 3 decimals —
+ * the same precision the API stores discount amounts at (round($value, 3)).
+ */
+export function roundMoney(n: number): number {
+  return Math.round((n + Number.EPSILON) * 1000) / 1000;
+}
+
 export function computeDraftTotals(
   ticket: Pick<DraftTicket, "items" | "discountType" | "discountAmount">
 ): DraftTotals {
-  const subtotal = ticket.items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
+  const subtotal = roundMoney(
+    ticket.items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0)
+  );
   const rawDiscount =
     ticket.discountType === "percentage"
       ? subtotal * (ticket.discountAmount / 100)
       : ticket.discountAmount;
-  const discountAmount = Math.min(Math.max(0, rawDiscount), subtotal);
-  const total = Math.max(0, subtotal - discountAmount);
+  const discountAmount = roundMoney(Math.min(Math.max(0, rawDiscount), subtotal));
+  const total = roundMoney(Math.max(0, subtotal - discountAmount));
   return { subtotal, discountAmount, total };
 }
 
